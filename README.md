@@ -1,4 +1,4 @@
-# The Citadel Protocol — Hardware-Enforced Agentic Strangler
+# The Citadel Protocol: A Reference Architecture for Hardware-Enforced Agentic Governance
 
 In an era of autonomous agents, the Citadel Protocol acts as a deterministic gatekeeper — a Silicon Airlock for AI agents to interact with legacy systems only after intent has been cryptographically notarized by a Trusted Execution Environment (TEE).
 
@@ -147,6 +147,8 @@ The Citadel Gateway operates on a three-dimensional matrix to support diverse de
 * **Lifecycle Mode (`--lifecycle`)**: Operates as `ephemeral` (one transaction and exit) or `persistent` (long-running gateway listening for subsequent requests).
 
 ## How it Works (The Gateway)
+### Architectural Sequence
+![Citadel Protocol Sequence Diagram](assets/citadel-sequence-diagram.png)
 
 1. **Bootstrap**: On startup, Citadel generates a **long-lived session identity** and performs hardware-rooted self-attestation against the Sovereign Anchor on the Hiero ledger.
 2. **Intercept**: The Gateway receives an MCP request containing **3rd-party signed telemetry**.
@@ -170,6 +172,17 @@ The system has been successfully verified using scenario 1 ("SUCCESS - Integrate
 2. **Policy Integrity**: The `anchor_policy` tool successfully notarized a policy update for `sphere://demo/light/green-blue-cyan`.
 3. **Admissibility & Attestation**: The Gateway correctly verified the telemetry signature and $V_e$ decay, issuing a valid **Mudra** seal.
 
+## Enterprise Deployment Pattern: Legacy Modernization
+
+The following diagram illustrates how the Citadel Protocol functions as an "Airlock" when integrating with legacy enterprise environments. In this pattern, the hardware gatekeeper enforces terminal refusal on unauthorized agentic delegations, ensuring that legacy Systems of Record remain protected from non-deterministic agent behavior.
+
+![Hardware Airlock Architecture](airlock.jpg)
+
+### Key Pattern Characteristics
+- **Protocol Switch**: The gateway acts as a protocol mediator, translating high-assurance TEE signals into legacy-compatible instructions.
+- **Terminal Refusal**: Any action failing the cryptographic challenge results in an immediate severance of the request chain, preventing lateral movement into the Mainframe or System of Record.
+- **Isolated Context**: The MCP server handles local context hydration within the secure boundary, eliminating the need for wide-area VPC traversal.
+- 
 ## Security
 
 This project is in Milestone v0.1.0. All sensitive tool calls MUST be notarized via the `verify_and_gate` function to ensure technical integrity and hardware-rooted trust.
