@@ -148,7 +148,7 @@ The Citadel Gateway operates on a three-dimensional matrix to support diverse de
 
 ## How it Works (The Gateway)
 ### Architectural Sequence
-![Citadel Protocol Sequence Diagram](assets/citadel-sequence-diagram.png)
+![assets/citadel-sequence-diagram.png](./assets/citadel-gateway-sequence.png)
 
 1. **Bootstrap**: On startup, Citadel generates a **long-lived session identity** and performs hardware-rooted self-attestation against the Sovereign Anchor on the Hiero ledger.
 2. **Intercept**: The Gateway receives an MCP request containing **3rd-party signed telemetry**.
