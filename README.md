@@ -180,9 +180,12 @@ The Citadel Protocol is the formal reference implementation of a dual-stack arch
 
 *   **A Forensic Lexicon for the Agentic Era — Architectural Primitives of the Sovereign Spine**  
     *Digital Object Identifier:* [https://doi.org/10.5281/zenodo.19775766](https://doi.org/10.5281/zenodo.19775766)
+    *This document provides the foundational architectural vocabulary and semantic primitives required to communicate and build within the Sovereign Spine ecosystem.
 *   **The Citadel Protocol — A Reference Architecture for Hardware-Enforced Agentic Governance**  
     *Digital Object Identifier:* [https://doi.org/10.5281/zenodo.18472859](https://doi.org/10.5281/zenodo.18472859)
+    *This reference architecture details the implementation of a hardware-anchored governance layer that cryptographically binds agent identity and action to silicon roots of trust.
 *   **Fusing Ledger-Based Proof of Reasoning with Hardware Roots of Trust**  
     *Digital Object Identifier:* [https://doi.org/10.5281/zenodo.19431105](https://doi.org/10.5281/zenodo.19431105)
+    *This paper explores the technical integration of immutable distributed ledgers with TEE-based security to generate verifiable, forensic audit trails for complex agentic reasoning.
 
 If you are leveraging this framework or its deterministic ontology in an academic or corporate research setting, please cite the blueprints above.
