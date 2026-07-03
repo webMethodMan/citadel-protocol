@@ -182,7 +182,7 @@ The following diagram illustrates how the Citadel Protocol functions as an "Airl
 - **Protocol Switch**: The gateway acts as a protocol mediator, translating high-assurance TEE signals into legacy-compatible instructions.
 - **Terminal Refusal**: Any action failing the cryptographic challenge results in an immediate severance of the request chain, preventing lateral movement into the Mainframe or System of Record.
 - **Isolated Context**: The MCP server handles local context hydration within the secure boundary, eliminating the need for wide-area VPC traversal.
-- 
+
 ## Security
 
 This project is in Milestone v0.1.0. All sensitive tool calls MUST be notarized via the `verify_and_gate` function to ensure technical integrity and hardware-rooted trust.
