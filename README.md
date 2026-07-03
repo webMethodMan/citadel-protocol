@@ -176,7 +176,7 @@ The system has been successfully verified using scenario 1 ("SUCCESS - Integrate
 
 The following diagram illustrates how the Citadel Protocol functions as an "Airlock" when integrating with legacy enterprise environments. In this pattern, the hardware gatekeeper enforces terminal refusal on unauthorized agentic delegations, ensuring that legacy Systems of Record remain protected from non-deterministic agent behavior.
 
-![Hardware Airlock Architecture](airlock.jpg)
+![Hardware Airlock Architecture](./assets/airlock.jpg)
 
 ### Key Pattern Characteristics
 - **Protocol Switch**: The gateway acts as a protocol mediator, translating high-assurance TEE signals into legacy-compatible instructions.
