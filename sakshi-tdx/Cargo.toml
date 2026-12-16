@@ -5,9 +5,9 @@ edition = "2021"
 
 [features]
 default = ["std"]
-std = ["sakshi-core/std"]
+std = []
+
 [dependencies]
-sakshi-core = { workspace = true, default-features = false }
 nix = { version = "0.29", features = ["ioctl"] }
 hex = { workspace = true }
 

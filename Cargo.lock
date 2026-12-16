@@ -688,6 +688,7 @@ dependencies = [
  "anyhow",
  "async-trait",
  "axum 0.8.9",
+ "base64 0.22.1",
  "citadel-a2a-connector",
  "citadel-adapter-hiero",
  "citadel-secrets",
@@ -738,12 +739,14 @@ name = "citadel-verifier"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "base64 0.22.1",
  "hex",
  "ring 0.17.14",
  "sakshi-core",
  "serde",
  "serde_json",
  "thiserror 2.0.18",
+ "tokio",
  "tracing",
  "x509-parser",
 ]
@@ -3247,8 +3250,10 @@ dependencies = [
  "hex",
  "lol_alloc",
  "minicbor",
+ "sakshi-tdx",
  "serde",
  "serde_bytes",
+ "sha2",
  "sha3",
  "thiserror 2.0.18",
 ]
@@ -3259,7 +3264,6 @@ version = "0.1.0"
 dependencies = [
  "hex",
  "nix",
- "sakshi-core",
 ]
 
 [[package]]

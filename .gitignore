@@ -5,3 +5,5 @@ citadel.toml
 target/
 .latest_mrtd
 .latest_wasm_hash
+vault.json
+server.log
