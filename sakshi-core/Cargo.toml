@@ -21,7 +21,6 @@ serde = { workspace = true, features = ["derive"] }
 serde_bytes = { version = "0.11", default-features = false, features = ["alloc"] }
 minicbor = { version = "0.24", default-features = false, features = ["derive", "alloc"] }
 async-trait = { workspace = true }
-lol_alloc = "0.4"
 thiserror = { version = "2.0.18", default-features = false }
 hex = { version = "0.4.3", default-features = false, features = ["alloc"] }
 sakshi-tdx = { workspace = true, optional = true }
