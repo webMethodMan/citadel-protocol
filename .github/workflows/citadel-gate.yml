@@ -1,4 +1,4 @@
-name: Citadel Protocol - Hardware Airlock
+name: Citadel Protocol - CI Gate
 
 on:
   pull_request:
@@ -7,27 +7,27 @@ on:
     branches: [ "main" ]
 
 jobs:
-  verify-intent:
-    runs-on: self-hosted
+  verify-wimse-conformance:
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Extract PR Intent (Sankalpa)
-        run: |
-          echo '{"agent": "auto-coder", "action": "merge", "target": "main"}' > sankalpa.json
+      - name: Install Rust Toolchain
+        uses: dtolnay/rust-toolchain@stable
 
-      - name: Request Hardware Attestation (Notary Mode)
-        id: enclave
-        run: |
-          MUDRA=$( (cat sankalpa.json; echo "") | /home/theo_ezell/citadel-protocol/target/release/citadel-mcp-server --mode notary )
-          if [ -z "$MUDRA" ]; then
-            echo "::error::No Mudra returned. Check binary stderr."
-            exit 1
-          fi
-          echo "Hardware Attestation PASSED. Valid Mudra acquired from Intel TDX."
-          echo "mudra=$MUDRA" >> "$GITHUB_OUTPUT"
+      - name: Cache Cargo Dependencies
+        uses: Swatinem/rust-cache@v2
 
-      - name: Execute Merge Action
+      - name: Check Workspace
+        run: cargo check --workspace
+
+      - name: Run WIMSE Interop Conformance Suite
+        run: cargo test -p citadel-verifier --test wimse_interop_01
+
+      - name: Run Core & Gateway Unit Tests
         run: |
-          echo "Authorized by hardware seal: ${{ steps.enclave.outputs.mudra }}"
+          cargo test -p sakshi-core
+          cargo test -p citadel-verifier --lib
+          cargo test -p citadel-mcp-server
+          cargo test -p citadel-adapter-hiero
