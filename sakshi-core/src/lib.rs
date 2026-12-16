@@ -4,6 +4,7 @@ pub mod sankalpa;
 pub mod types;
 pub mod provider;
 pub mod repository;
+pub mod wimse;
 
 pub use types::{Error, Mudra, Pramana, VerifiableCredential, EnvironmentContext, WorkloadIdentity, ProvenanceBundle, AttestationCollateral};
 pub use sankalpa::{
@@ -22,10 +23,10 @@ pub trait SecretStore: Send + Sync {
 
 use ed25519_dalek::{VerifyingKey, Signature, Verifier};
 
-#[cfg(not(feature = "std"))]
+#[cfg(feature = "alloc")]
 extern crate alloc;
 
-#[cfg(not(feature = "std"))]
+#[cfg(all(not(feature = "std"), target_arch = "wasm32"))]
 #[global_allocator]
 static ALLOC: lol_alloc::AssumeSingleThreaded<lol_alloc::FreeListAllocator> =
     unsafe { lol_alloc::AssumeSingleThreaded::new(lol_alloc::FreeListAllocator::new()) };
@@ -49,6 +50,53 @@ pub trait SiliconProvider: Send + Sync {
     fn extract_identity<'a>(&'a self, report: &'a [u8; 1024]) -> Result<WorkloadIdentity<'a>, Error>;
     fn verify_genuineness(&self, report: &[u8; 1024]) -> Result<(), Error>;
     fn generate_bundle(&self, report: &[u8; 1024]) -> Result<ProvenanceBundle, Error>;
+}
+
+#[cfg(feature = "hardware-rot")]
+impl SiliconProvider for sakshi_tdx::TdxProvider {
+    fn vendor(&self) -> &'static str {
+        self.vendor_name()
+    }
+
+    fn get_report(&self, data: [u8; 32]) -> Result<[u8; 1024], Error> {
+        self.get_raw_report(data).map_err(|e| match e {
+            sakshi_tdx::TdxError::DeviceError => Error::DeviceError,
+            sakshi_tdx::TdxError::HardwareFault => Error::HardwareFault,
+        })
+    }
+
+    fn extract_identity<'a>(&'a self, report: &'a [u8; 1024]) -> Result<WorkloadIdentity<'a>, Error> {
+        let id = self.parse_report_identity(report);
+        Ok(WorkloadIdentity {
+            measurement: types::Mrtd(id.mrtd),
+            tcb_svn: id.tcb_svn,
+            hardware_root: id.hardware_root,
+            runtime_claims: id.runtime_claims,
+            attestation_cert: None,
+        })
+    }
+
+    fn verify_genuineness(&self, report: &[u8; 1024]) -> Result<(), Error> {
+        self.verify_raw_genuineness(report).map_err(|e| match e {
+            sakshi_tdx::TdxError::DeviceError => Error::DeviceError,
+            sakshi_tdx::TdxError::HardwareFault => Error::HardwareFault,
+        })
+    }
+
+    fn generate_bundle(&self, report: &[u8; 1024]) -> Result<ProvenanceBundle, Error> {
+        let quote = self.generate_raw_quote(report).map_err(|e| match e {
+            sakshi_tdx::TdxError::DeviceError => Error::DeviceError,
+            sakshi_tdx::TdxError::HardwareFault => Error::HardwareFault,
+        })?;
+        Ok(ProvenanceBundle {
+            quote,
+            collateral: AttestationCollateral {
+                pck_certificate: alloc::vec::Vec::new(),
+                tcb_info: alloc::vec::Vec::new(),
+                qe_identity: alloc::vec::Vec::new(),
+            },
+        })
+    }
 }
 
 pub fn verify_and_gate(
@@ -191,22 +239,25 @@ mod tests {
 pub extern "C" fn sakshi_verify_and_gate_wasm(
     cert_hash_ptr: *const u8,
     cert_hash_len: usize,
-    result_seal_ptr: *mut u8,
+    _result_seal_ptr: *mut u8,
 ) -> i32 {
     if cert_hash_len != 32 { return -1; }
-    
+
     // This is a simplified entry point for WASM verification logic.
     let cert_hash = unsafe { core::slice::from_raw_parts(cert_hash_ptr, 32) };
     let mut hash = [0u8; 32];
-    hash.copy_from_slice(cert_hash); // This line causes a compile error because slice is not bitslice
-    
+    hash.copy_from_slice(cert_hash);
+
     // Return success placeholder for now
     #[cfg(feature = "mock-hardware")]
-    unsafe { core::ptr::write_bytes(result_seal_ptr, 0xAA, 32); }
+    {
+        unsafe { core::ptr::write_bytes(_result_seal_ptr, 0xAA, 32); }
+        0
+    }
     #[cfg(not(feature = "mock-hardware"))]
     {
         // In production, we must never return a hardcoded seal.
         // This is a placeholder for a real WASM-based TEE verification logic.
-        return -2;
+        -2
     }
 }

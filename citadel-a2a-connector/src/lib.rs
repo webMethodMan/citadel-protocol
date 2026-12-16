@@ -1,4 +1,8 @@
-use sakshi_core::{Pramana, Error, SiliconProvider, PramanaProvider};
+pub mod audit;
+
+pub use audit::{AuditOutcomeClass, Decision, HardwareProvenanceTag, WimseAuditEvent};
+
+use sakshi_core::{Pramana, Error, SiliconProvider, PramanaProvider, SovereignEvent};
 use async_trait::async_trait;
 use std::sync::{Arc, Mutex};
 use std::collections::HashMap;
@@ -67,6 +71,21 @@ pub struct A2AConnector {
     pub peer_url: String,
     pub spiffe_id: String,
     pub silicon: Box<dyn SiliconProvider>,
+}
+
+impl A2AConnector {
+    /// Correlates and notarizes a Section 4 [`WimseAuditEvent`] as a [`Pramana`] / [`SovereignEvent`]
+    /// record for Hedera HCS or peer A2A provenance tracking.
+    pub async fn notarize_wimse_audit(
+        &self,
+        event: &WimseAuditEvent,
+        ve_decay_rate: f64,
+    ) -> Result<(u64, SovereignEvent), Error> {
+        let pramana = event.to_pramana();
+        let seq = self.notarize_pramana(&pramana).await?;
+        let sovereign_event = event.to_sovereign_event(&self.spiffe_id, ve_decay_rate);
+        Ok((seq, sovereign_event))
+    }
 }
 
 #[async_trait]

@@ -1,3 +1,5 @@
+pub mod wimse;
+
 use async_trait::async_trait;
 use sakshi_core::{Error as SakshiError, EvidenceVerifier};
 use serde::{Deserialize, Serialize};

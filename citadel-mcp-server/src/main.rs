@@ -2,6 +2,9 @@ mod policy;
 mod mcp;
 mod transport;
 mod lang;
+mod wimse_gate;
+#[cfg(test)]
+mod wimse_gate_tests;
 
 use sakshi_core::{
     Sankalpa, Error, SiliconProvider, 
@@ -146,6 +149,7 @@ pub struct AppState {
     pub identity_pem: Vec<u8>,
     pub cert_hash: [u8; 32],
     pub spiffe_id: Option<String>,
+    pub wimse_gate: Arc<crate::wimse_gate::WimseGateState>,
 }
 
 #[derive(Parser, Debug)]
@@ -259,13 +263,15 @@ async fn main() -> io::Result<()> {
     let (identity_pem, cert_hash, spiffe_id) = crate::mcp::create_ephemeral_mtls_cert()
         .expect("Failed to generate server mTLS identity");
 
+    let wimse_gate = Arc::new(crate::wimse_gate::WimseGateState::from_config(&config));
+
     let state = Arc::new(AppState {
         connector, silicon, hasher: Box::new(Sha3_256Hasher), translator: Box::new(McpTranslator),
         policy_engine: Box::new(DeterministicAirlock), comparator: Box::new(ThresholdComparator),
         evidence_repo, lang_pack, http_client: reqwest::Client::new(),
         token: token.clone(), config: config.clone(), logic_mode: args.logic, 
         ve_threshold, telemetry_public_key, verbose: args.verbose,
-        identity_pem, cert_hash, spiffe_id,
+        identity_pem, cert_hash, spiffe_id, wimse_gate,
     });
 
     perform_sovereign_bootstrap(&state).await.expect("Bootstrap fail — Technical Integrity Violation");

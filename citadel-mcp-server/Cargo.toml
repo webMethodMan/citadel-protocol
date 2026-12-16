@@ -5,7 +5,7 @@ edition = "2021"
 
 [features]
 default = ["tdx", "sse", "stdio", "hiero", "mock-hardware"]
-tdx = ["sakshi-tdx"]
+tdx = ["sakshi-tdx", "sakshi-core/hardware-rot"]
 sse = ["axum", "tokio-util"]
 stdio = ["tokio-util"]
 hiero = ["citadel-adapter-hiero"]
@@ -24,6 +24,7 @@ reqwest = { workspace = true, optional = false }
 dotenvy = "0.15"
 toml = "0.8"
 hex = { workspace = true }
+base64 = { workspace = true }
 clap = { workspace = true }
 async-trait = { workspace = true }
 tokio-util = { workspace = true, optional = true }

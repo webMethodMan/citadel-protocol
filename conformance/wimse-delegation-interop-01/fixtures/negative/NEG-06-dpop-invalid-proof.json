@@ -1,0 +1,80 @@
+{
+  "id": "NEG-06",
+  "title": "DPoP proof signed by key whose RFC 7638 jkt does not match leaf cnf.jkt",
+  "section_ref": "Section 3.3 / RFC 9449",
+  "binding": "HTTP/MCP + RFC 9449 DPoP ES256",
+  "now_unix": 1780000000,
+  "trust_anchors": {
+    "tdas": [
+      {
+        "tda_id": "https://tda.tenant-a.example",
+        "allowed_tenants": [
+          "tenant-a"
+        ],
+        "allowed_trust_domains": [
+          "tenant-a.example"
+        ],
+        "allowed_subject_prefixes": [
+          "urn:tenant-a:principal:"
+        ],
+        "scope_ceiling": [
+          "payments:initiate",
+          "payments:read",
+          "ledger:read"
+        ],
+        "max_chain_depth": 3,
+        "require_hardware_anchor": false,
+        "jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "VzclpXvJXaN6rx9keA3DVvwNtxebtYsrCtlcCgZC-ng",
+              "y": "mr78wD85HWO3tlaR3SGKGbk69vpSj8GNswPe9CtmBlo",
+              "kid": "tda-primary-es256-01",
+              "alg": "ES256",
+              "use": "sig"
+            }
+          ]
+        }
+      }
+    ],
+    "clock_skew_secs": 15,
+    "max_status_age_secs": 300,
+    "dpop_max_age_secs": 60,
+    "default_lease_ttl_secs": 300,
+    "max_chain_depth": 3,
+    "require_hardware_anchor": false,
+    "shared_accounting_backend": false,
+    "dpop_replay_protection": true
+  },
+  "status_list": {
+    "resolved_at_unix": 1780000000,
+    "revoked_jtis": []
+  },
+  "request": {
+    "http_method": "POST",
+    "target_uri": "https://payments.tenant-a.example/v1/transfers",
+    "dpop_proof": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImRwb3Arand0IiwiandrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiOFlpTjdLZ3BXZmFpT0lWeTE2N0xHSUVUcERFX3RqLWpYeU1yQmh4LThYVSIsInkiOiI2YjhwdU50c0VzbTlEdFptdjNvdkRrLVNZRWZUQnQ1c3kydUtTWVBCQWs0IiwiYWxnIjoiRVMyNTYiLCJ1c2UiOiJzaWcifX0.eyJqdGkiOiJkcG9wLW5lZzA2IiwiaHRtIjoiUE9TVCIsImh0dSI6Imh0dHBzOi8vcGF5bWVudHMudGVuYW50LWEuZXhhbXBsZS92MS90cmFuc2ZlcnMiLCJpYXQiOjE3ODAwMDAwMDAsImF0aCI6ImZ4VE1zTjB5UzhwdnhtQzNndTNNYjVqdHM5aU1Pck5RNGlIWE85N1VHeUkifQ.hNMm5_NVEE5a6yUrfNq9pnc7a4MtmvDt9ofb7bpoCh_v6aR3rTt7FVnnaSVniHrSY0_XmO41efPeVZigDW8EJw",
+    "operation_id": "op-neg06",
+    "required_scope": "payments:initiate",
+    "target_resource_id": "acct:1001",
+    "requested_amount": 100
+  },
+  "grant_chain": [
+    "eyJhbGciOiJFUzI1NiIsInR5cCI6IndpbXNlLWRlbGVnYXRpb24rand0Iiwia2lkIjoidGRhLXByaW1hcnktZXMyNTYtMDEifQ.eyJpc3MiOiJodHRwczovL3RkYS50ZW5hbnQtYS5leGFtcGxlIiwic3ViIjoidXJuOnRlbmFudC1hOnByaW5jaXBhbDphbGljZSIsImNsaWVudF9pZCI6InNwaWZmZTovL3RlbmFudC1hLmV4YW1wbGUvYWdlbnQvb3JjaGVzdHJhdG9yIiwiYXVkIjpbImh0dHBzOi8vcGF5bWVudHMudGVuYW50LWEuZXhhbXBsZS92MS90cmFuc2ZlcnMiLCJodHRwczovL2xlZGdlci50ZW5hbnQtYS5leGFtcGxlL3YxL2VudHJpZXMiXSwianRpIjoibmVnMDYtZHQwIiwiaWF0IjoxNzc5OTk5ODgwLCJuYmYiOjE3Nzk5OTk4ODAsImV4cCI6MTc4MDAwMzYwMCwidGVuYW50X2lkIjoidGVuYW50LWEiLCJ0cnVzdF9kb21haW4iOiJ0ZW5hbnQtYS5leGFtcGxlIiwiYWN0b3IiOiJzcGlmZmU6Ly90ZW5hbnQtYS5leGFtcGxlL2FnZW50L29yY2hlc3RyYXRvciIsImRlcHRoIjowLCJtYXhfZGVwdGgiOjMsImFsbG93X3JlZGVsZWdhdGlvbiI6dHJ1ZSwic2NvcGVzIjpbImxlZGdlcjpyZWFkIiwicGF5bWVudHM6aW5pdGlhdGUiLCJwYXltZW50czpyZWFkIl0sInJlc291cmNlcyI6WyJhY2N0OjEwMDEiLCJhY2N0OjEwMDIiXSwiY29uc3RyYWludHMiOnsibWF4X3NwZW5kIjo1MDAwLCJtYXhfbGlmZXRpbWVfc2VjcyI6NzIwMCwibWF4X3N1YnRyZWUiOm51bGwsIm1vbnRobHlfZXhwb3N1cmVfbGltaXQiOm51bGwsImN1c3RvbV91cHBlcl9ib3VuZHMiOnt9LCJjdXN0b21fbG93ZXJfYm91bmRzIjp7fX0sInNpbmdsZV91c2UiOnRydWV9.9o9NGgUXr9XE6DL8o2MWte7SiDgMAap2PXqaMOJveVOxaX7ldCWUArXenVoq2cENHUJ_aBNs86iUcpdQF_JmwA",
+    "eyJhbGciOiJFUzI1NiIsInR5cCI6IndpbXNlLWRlbGVnYXRpb24rand0Iiwia2lkIjoidGRhLXByaW1hcnktZXMyNTYtMDEifQ.eyJpc3MiOiJodHRwczovL3RkYS50ZW5hbnQtYS5leGFtcGxlIiwic3ViIjoidXJuOnRlbmFudC1hOnByaW5jaXBhbDphbGljZSIsImF1ZCI6WyJodHRwczovL3BheW1lbnRzLnRlbmFudC1hLmV4YW1wbGUvdjEvdHJhbnNmZXJzIl0sImp0aSI6Im5lZzA2LWR0MSIsImlhdCI6MTc3OTk5OTg5MCwibmJmIjoxNzc5OTk5ODkwLCJleHAiOjE3ODAwMDM1NDAsInRlbmFudF9pZCI6InRlbmFudC1hIiwidHJ1c3RfZG9tYWluIjoidGVuYW50LWEuZXhhbXBsZSIsImFjdG9yIjoic3BpZmZlOi8vdGVuYW50LWEuZXhhbXBsZS9hZ2VudC9leGVjdXRvciIsImRlbGVnYXRvciI6InNwaWZmZTovL3RlbmFudC1hLmV4YW1wbGUvYWdlbnQvb3JjaGVzdHJhdG9yIiwiZGVwdGgiOjEsIm1heF9kZXB0aCI6MywiYWxsb3dfcmVkZWxlZ2F0aW9uIjpmYWxzZSwicGFyZW50X2hhc2giOiJzTUhvOU1hV3VPWmhtM0NCbmItajVnM2IxNFlYSDVaX0YxQllKNE1USHJRIiwic2NvcGVzIjpbInBheW1lbnRzOmluaXRpYXRlIl0sInJlc291cmNlcyI6WyJhY2N0OjEwMDEiXSwiY29uc3RyYWludHMiOnsibWF4X3NwZW5kIjo1MDAwLCJtYXhfbGlmZXRpbWVfc2VjcyI6NzIwMCwibWF4X3N1YnRyZWUiOm51bGwsIm1vbnRobHlfZXhwb3N1cmVfbGltaXQiOm51bGwsImN1c3RvbV91cHBlcl9ib3VuZHMiOnt9LCJjdXN0b21fbG93ZXJfYm91bmRzIjp7fX0sImNuZiI6eyJqa3QiOiJYblNjaExNSGR3LWNmUlBobXRhSE55MXgxYjVMc3ZFWElXQXdxWGFJSzQwIn0sInNpbmdsZV91c2UiOnRydWV9.zBRujJeNRlrpeqNQIooXGZQy45N2VqK1lk8TDPnBnRiTKzG2LjzYAL4e8SHV1K8sg51UMXlbuWEGBufvqwPKiA"
+  ],
+  "expected": {
+    "decision": "DENY",
+    "http_status": 401,
+    "outcome_class": "policy",
+    "problem_type": "urn:ietf:params:wimse:error:invalid-dpop-proof",
+    "reason_code": "dpop_jkt_mismatch",
+    "www_authenticate": "DPoP error=\"invalid_token\"",
+    "hop_opaque": false,
+    "final_leaf_jti_state": "UNSEEN",
+    "expected_dispatches": 0,
+    "expected_status_lookups": 0
+  }
+}
