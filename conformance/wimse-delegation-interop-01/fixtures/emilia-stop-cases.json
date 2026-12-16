@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "source": "Iman Schrock — EMILIA Protocol Stop & Rollover Conformance Cases",
+  "cases": [
+    {
+      "id": "EMILIA-ROLLOVER-01",
+      "kind": "rollover",
+      "title": "In-flight exposure carries across UTC calendar month/year rollover without resetting ceilings",
+      "tenant_id": "tenant-a",
+      "root_sub": "urn:tenant-a:principal:alice",
+      "monthly_exposure_limit": 10000,
+      "t1_unix": 1767225300,
+      "t2_unix": 1767225900,
+      "initial_amount": 8000,
+      "second_amount": 3000,
+      "expected_outcome": "ROLLOVER_CARRIES_EXPOSURE_AND_BLOCKS_OVER_LIMIT"
+    },
+    {
+      "id": "EMILIA-STOP-01",
+      "kind": "stop",
+      "title": "Emergency global Stop halts new admissions while preserving in-flight state for replacement worker lookup and recovery",
+      "tenant_id": "tenant-a",
+      "root_sub": "urn:tenant-a:principal:alice",
+      "monthly_exposure_limit": 10000,
+      "t1_unix": 1780000000,
+      "t2_unix": 1780000010,
+      "initial_amount": 4000,
+      "second_amount": 1000,
+      "stop_reason": "emergency-halt-operator-trigger",
+      "expected_outcome": "STOP_PRESERVES_IN_FLIGHT_AND_ALLOWS_RECOVERY"
+    },
+    {
+      "id": "EMILIA-MISSING-SOURCE-01",
+      "kind": "missing_source",
+      "title": "Incomplete or unresolvable inventory status evaluates strictly to UNVERIFIED / INCONCLUSIVE rather than false Pass",
+      "tenant_id": "tenant-a",
+      "root_sub": "urn:tenant-a:principal:alice",
+      "monthly_exposure_limit": 10000,
+      "t1_unix": 1780000000,
+      "t2_unix": 1780000010,
+      "initial_amount": 4000,
+      "second_amount": 0,
+      "inventory_source_status": "UNRESOLVABLE_INCOMPLETE_INVENTORY",
+      "expected_outcome": "UNVERIFIED_INCONCLUSIVE"
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://citadel-protocol.org/schemas/wimse-delegation-interop-01/fixture.schema.json",
+  "title": "WIMSE Delegation Interop Profile 01 Conformance Fixture",
+  "description": "Deterministic test fixture schema for draft-ezell-wimse-delegation-interop-profile-01 (compatible with Citadel Rust verifier, Python attenu-guard 0.23.0, and TypeScript 0.17.0 ASOR-04 Section 11 loaders).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "section_ref",
+    "binding",
+    "now_unix",
+    "trust_anchors",
+    "status_list",
+    "request",
+    "grant_chain",
+    "expected"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique conformance fixture identifier (e.g., POS-01, NEG-10a, RUN-C)."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable fixture title."
+    },
+    "section_ref": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Normative section reference in draft-ezell-wimse-delegation-interop-profile-01 or pilot trace reference."
+    },
+    "binding": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Transport and proof-of-possession binding (e.g., HTTP/MCP + RFC 9449 DPoP ES256)."
+    },
+    "now_unix": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Deterministic evaluation timestamp in Unix epoch seconds."
+    },
+    "trust_anchors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tdas",
+        "clock_skew_secs",
+        "max_status_age_secs"
+      ],
+      "properties": {
+        "tdas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tda_id",
+              "allowed_tenants",
+              "allowed_trust_domains",
+              "jwks"
+            ],
+            "properties": {
+              "tda_id": { "type": "string", "minLength": 1 },
+              "allowed_tenants": { "type": "array", "items": { "type": "string" } },
+              "allowed_trust_domains": { "type": "array", "items": { "type": "string" } },
+              "allowed_subject_prefixes": { "type": "array", "items": { "type": "string" } },
+              "scope_ceiling": {
+                "type": ["array", "null"],
+                "items": { "type": "string" }
+              },
+              "max_chain_depth": { "type": ["integer", "null"], "minimum": 0 },
+              "require_hardware_anchor": { "type": "boolean", "default": false },
+              "jwks": {
+                "type": "object",
+                "required": ["keys"],
+                "properties": {
+                  "keys": {
+                    "type": "array",
+                    "items": { "type": "object" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "clock_skew_secs": { "type": "integer", "minimum": 0 },
+        "max_status_age_secs": { "type": "integer", "minimum": 0 },
+        "dpop_max_age_secs": { "type": "integer", "minimum": 0, "default": 60 },
+        "default_lease_ttl_secs": { "type": "integer", "minimum": 1, "default": 300 },
+        "max_chain_depth": { "type": ["integer", "null"], "minimum": 0 },
+        "require_hardware_anchor": { "type": "boolean", "default": false },
+        "shared_accounting_backend": { "type": "boolean", "default": false },
+        "dpop_replay_protection": { "type": "boolean", "default": true }
+      }
+    },
+    "status_list": {
+      "$ref": "#/$defs/statusSnapshot"
+    },
+    "jti_state": {
+      "type": ["object", "null"],
+      "description": "Optional pre-seeded JtiStateStore records before request evaluation.",
+      "additionalProperties": false,
+      "properties": {
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["jti", "operation_id", "state"],
+            "properties": {
+              "jti": { "type": "string" },
+              "operation_id": { "type": "string" },
+              "state": {
+                "type": "string",
+                "enum": ["UNSEEN", "IN_FLIGHT", "COMMITTED", "ABORTED"]
+              },
+              "acquired_at_unix": { "type": ["integer", "null"], "minimum": 0 },
+              "lease_ttl_secs": { "type": ["integer", "null"], "minimum": 1 },
+              "committed_at_unix": { "type": ["integer", "null"], "minimum": 0 },
+              "outcome_digest": { "type": ["string", "null"] },
+              "aborted_at_unix": { "type": ["integer", "null"], "minimum": 0 },
+              "ambiguous": { "type": "boolean", "default": false },
+              "tenant_id": { "type": "string" },
+              "root_sub": { "type": "string" },
+              "ancestor_jtis": { "type": "array", "items": { "type": "string" } },
+              "reserved_amount": { "type": "integer", "minimum": 0, "default": 0 }
+            }
+          }
+        }
+      }
+    },
+    "request": {
+      "$ref": "#/$defs/requestSpec"
+    },
+    "grant_chain": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Ordered compact JWS delegation grants [DT_0, ..., DT_k]. DT_0 carries a valid client_id claim for ASOR-04 Section 11 02-mode loader compatibility.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "expected": {
+      "$ref": "#/$defs/expectedOutcome"
+    },
+    "steps": {
+      "type": "array",
+      "description": "Optional ordered multi-step evaluation trace (e.g., cache boundary checks, lost-response reconciliation, WIMSE-01-pilot Run C / Run D).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "expected"],
+        "properties": {
+          "name": { "type": "string" },
+          "now_unix": { "type": ["integer", "null"], "minimum": 0 },
+          "status_list": {
+            "oneOf": [
+              { "$ref": "#/$defs/statusSnapshot" },
+              { "type": "null" }
+            ]
+          },
+          "request": {
+            "oneOf": [
+              { "$ref": "#/$defs/requestSpec" },
+              { "type": "null" }
+            ]
+          },
+          "post_allow_action": {
+            "type": ["string", "null"],
+            "enum": [null, "commit", "drop_response", "abort_pre_dispatch", "reconcile_accepted", "reconcile_non_execution", "reconcile_unconfirmed"]
+          },
+          "expected": { "$ref": "#/$defs/expectedOutcome" }
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "statusSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resolved_at_unix", "revoked_jtis"],
+      "properties": {
+        "resolved_at_unix": { "type": "integer", "minimum": 0 },
+        "revoked_jtis": { "type": "array", "items": { "type": "string" } },
+        "last_failed_refresh_at_unix": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "requestSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["http_method", "target_uri", "operation_id"],
+      "properties": {
+        "http_method": { "type": "string", "minLength": 1 },
+        "target_uri": { "type": "string", "minLength": 1 },
+        "dpop_proof": { "type": ["string", "null"] },
+        "operation_id": { "type": "string", "minLength": 1 },
+        "required_scope": { "type": ["string", "null"] },
+        "target_resource_id": { "type": ["string", "null"] },
+        "requested_amount": { "type": "integer", "minimum": 0, "default": 0 }
+      }
+    },
+    "expectedOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "http_status", "outcome_class"],
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": ["ALLOW", "DENY", "HOLD_AMBIGUOUS", "FAIL_CLOSED"]
+        },
+        "http_status": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 599
+        },
+        "outcome_class": {
+          "type": "string",
+          "enum": ["allow", "policy", "availability", "could_not_verify"]
+        },
+        "problem_type": {
+          "type": ["string", "null"],
+          "pattern": "^urn:ietf:params:wimse:error:[a-z0-9-]+$"
+        },
+        "reason_code": { "type": ["string", "null"] },
+        "www_authenticate": { "type": ["string", "null"] },
+        "hop_opaque": { "type": "boolean" },
+        "final_leaf_jti_state": {
+          "type": ["string", "null"],
+          "enum": [null, "UNSEEN", "IN_FLIGHT", "COMMITTED", "ABORTED"]
+        },
+        "expected_dispatches": { "type": ["integer", "null"], "minimum": 0 },
+        "expected_status_lookups": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    }
+  }
+}
