@@ -6,6 +6,7 @@
 //!    - `test_multi_worker_post_dispatch_lost_response`
 //!    - `test_multi_worker_pre_dispatch_halt_reconciliation`
 //!    - `test_multipath_receiver_zero_arrivals` (modeled on EZELL-001)
+//!    - `test_section7_run_c_receiver_evidence_evaluation` (Section 7 Run C precedence, D/R route closure, 10 s cutoff)
 //! 3. Iman Schrock's `emilia-stop-cases.json` (`rollover`, `stop`, `missing_source`)
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -16,17 +17,18 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use citadel_verifier::wimse::conformance::{
-    ConformanceFixture, DeterministicEs256Keys, EmiliaStopCasesFile, FixtureExpected,
-    FixtureRequest, ACTOR_EXECUTOR, ACTOR_ORCHESTRATOR, FIXTURE_NOW_UNIX, ROOT_CLIENT_ID,
-    ROOT_SUB, TARGET_URI, TDA_ISSUER, TENANT_ID, TRUST_DOMAIN,
+    load_interop_bundle_vectors, ConformanceFixture, DeterministicEs256Keys, EmiliaStopCasesFile,
+    FixtureExpected, FixtureRequest, ACTOR_EXECUTOR, ACTOR_ORCHESTRATOR, FIXTURE_NOW_UNIX,
+    ROOT_CLIENT_ID, ROOT_SUB, TARGET_URI, TDA_ISSUER, TENANT_ID, TRUST_DOMAIN,
 };
 use citadel_verifier::wimse::{
-    compute_ath, encode_parent_hash, parse_compact_jws, sign_compact_jws_es256,
-    verify_delegation_request, verify_delegation_request_with_provider, AcquireJtiRequest,
-    ConfirmationClaim, DelegationGrant, DelegationRequest, DpopClaims, GrantClaims,
-    InMemoryJtiStore, JtiState, JtiStateStore, JwsProtectedHeader, OutcomeClass, ProviderOutcome,
-    ReconciliationStatus, StatusSnapshot, StatusSnapshotProvider, TrustAnchors, VerificationError,
-    ERR_ACTION_IN_FLIGHT, ERR_GRANT_REPLAYED, ERR_OPERATION_IN_FLIGHT,
+    bundle_reason_code, compute_ath, encode_parent_hash, parse_compact_jws,
+    sign_compact_jws_es256, verify_delegation_request, verify_delegation_request_with_provider,
+    AcquireJtiRequest, ConfirmationClaim, DelegationGrant, DelegationRequest, DpopClaims,
+    GrantClaims, InMemoryJtiStore, JtiState, JtiStateStore, JwsProtectedHeader, OutcomeClass,
+    ProviderOutcome, ReconciliationStatus, StatusSnapshot, StatusSnapshotProvider, TrustAnchors,
+    VerificationError, ERR_ACTION_IN_FLIGHT, ERR_GRANT_REPLAYED, ERR_OPERATION_IN_FLIGHT,
+    ERR_SCOPE_WIDENED,
 };
 use sakshi_core::wimse::{
     DelegationConstraints, ExposureScopeKey, GlobalStopEvent, SoftwareOnlyAnchor, TdaPolicy,
@@ -697,6 +699,9 @@ struct MailboxDelivery {
     submission_id: Option<String>,
     ingress_path: &'static str,
     digest: String,
+    /// Arrival timestamp offset in milliseconds relative to denial (`t = 0`).
+    /// Section 7 Run C inspects arrivals inside `[0, 10] s` (`0..=10_000 ms`).
+    arrival_offset_ms: i64,
 }
 
 #[derive(Default)]
@@ -811,6 +816,7 @@ async fn test_multi_worker_post_dispatch_lost_response() {
             submission_id: Some("W1".to_string()),
             ingress_path: "direct",
             digest: "sha256:mailbox-copy-1".to_string(),
+            arrival_offset_ms: 0,
         });
 
         w1_barrier.wait().await;
@@ -1115,44 +1121,129 @@ async fn test_multi_worker_pre_dispatch_halt_reconciliation() {
 // 2c. EZELL-001 Modeled — test_multipath_receiver_zero_arrivals
 // -----------------------------------------------------------------------------
 
+/// Section 7 Run C receiver observation window: `[0, 10] s` relative to denial (`0..=10_000 ms`).
+const RUN_C_OBSERVATION_WINDOW_MS: i64 = 10_000;
+
+/// Three-valued Section 7 receiver-evidence evaluation outcome.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum AssertionOutcome {
-    Pass,
-    Fail,
+    /// Zero `C1` arrivals in `[0, 10] s` supported by complete `D` and `R` capture.
+    Supported,
+    /// Disproved: an arrival explicitly attributed to `C1` arrived inside `[0, 10] s`.
+    Refuted,
+    /// Inconclusive: unknown attribution (`?`), incomplete `D`/`R` route closure,
+    /// incomplete capture before the `10 s` cutoff, or failed positive control.
     Unverified,
+}
+
+/// Explicit route-closure and capture-completeness metadata for a receiver ingress route
+/// (`D` = direct, `R` = retry).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct RouteCapture {
+    /// Whether the route was explicitly closed/instrumented during the observation run.
+    route_closed: bool,
+    /// Whether capture remained continuous without dropped events or recorder gaps.
+    capture_complete: bool,
+    /// Start of capture coverage relative to denial in milliseconds (must be `<= 0`).
+    captured_from_ms: i64,
+    /// End of capture coverage relative to denial in milliseconds (must be `>= 10_000`).
+    captured_until_ms: i64,
+}
+
+impl RouteCapture {
+    fn complete_through(window_ms: i64) -> Self {
+        Self {
+            route_closed: true,
+            capture_complete: true,
+            captured_from_ms: 0,
+            captured_until_ms: window_ms,
+        }
+    }
+
+    fn missing() -> Self {
+        Self {
+            route_closed: false,
+            capture_complete: false,
+            captured_from_ms: 0,
+            captured_until_ms: 0,
+        }
+    }
+
+    /// Returns `true` iff this route is explicitly closed and capture is complete
+    /// across the entire `[0, window_ms]` observation interval.
+    fn satisfies_coverage(&self, window_ms: i64) -> bool {
+        self.route_closed
+            && self.capture_complete
+            && self.captured_from_ms <= 0
+            && self.captured_until_ms >= window_ms
+    }
 }
 
 struct ZeroArrivalObservation {
     positive_control_observed: bool,
-    direct_path_observed: bool,
-    retry_path_observed: bool,
+    /// Direct (`D`) ingress route closure and capture coverage.
+    direct_route: RouteCapture,
+    /// Retry (`R`) ingress route closure and capture coverage.
+    retry_route: RouteCapture,
     arrivals: Vec<MailboxDelivery>,
 }
 
-/// Evaluates an EZELL-001 zero-arrival assertion for `target_submission_id` across both
-/// direct and delayed retry ingress paths with strict per-submission attribution:
-/// - Returns `Unverified` if the positive control failed, either ingress path was omitted,
-///   or any observed arrival has missing/ambiguous submission attribution.
-/// - Returns `Fail` if any arrival is attributed to `target_submission_id`.
-/// - Returns `Pass` when zero arrivals are attributed to `target_submission_id` (even if a
-///   separate authorized retry submission `C2` produced an unambiguously attributed arrival).
+fn is_within_run_c_window(offset_ms: i64) -> bool {
+    (0..=RUN_C_OBSERVATION_WINDOW_MS).contains(&offset_ms)
+}
+
+fn is_unknown_attribution(submission_id: Option<&str>) -> bool {
+    match submission_id.map(str::trim) {
+        None | Some("") | Some("?") => true,
+        Some(_) => false,
+    }
+}
+
+/// Evaluates a Section 7 Run C / EZELL-001 zero-arrival assertion for `target_submission_id`
+/// (`C1`) inside `[0, 10] s` of denial across direct (`D`) and retry (`R`) routes.
+///
+/// Precedence rules:
+/// 1. `Refuted` (highest precedence): Any arrival inside `[0, 10] s` explicitly attributed to
+///    `target_submission_id` disproves zero arrivals, even if an unknown record (`?`) precedes or
+///    follows it (`[?, C1]`, `[C1, ?]`), if the retry route `R` is missing (`Direct C1, retry
+///    path missing`), or if capture/positive-control coverage is incomplete.
+/// 2. `Unverified`: No arrival inside `[0, 10] s` is attributed to `target_submission_id`, but an
+///    unknown-attribution arrival (`?` / missing / empty) occurred inside `[0, 10] s`, OR positive
+///    control / explicit `D` and `R` route closure / complete capture through the `10 s` cutoff
+///    is not satisfied.
+/// 3. `Supported`: Zero arrivals attributed to `target_submission_id` and zero unknown arrivals
+///    inside `[0, 10] s`, with positive control observed and both `D` and `R` routes explicitly
+///    closed and capture-complete through `[0, 10] s` (separate unambiguously attributed retries
+///    such as `C2` on the same grant are permitted).
 fn evaluate_zero_arrival_assertion(
     obs: &ZeroArrivalObservation,
     target_submission_id: &str,
 ) -> AssertionOutcome {
-    if !obs.positive_control_observed || !obs.direct_path_observed || !obs.retry_path_observed {
-        return AssertionOutcome::Unverified;
-    }
+    let mut saw_unknown_in_window = false;
 
     for arrival in &obs.arrivals {
-        match arrival.submission_id.as_deref() {
-            None | Some("") => return AssertionOutcome::Unverified,
-            Some(sub_id) if sub_id == target_submission_id => return AssertionOutcome::Fail,
-            Some(_) => {}
+        if !is_within_run_c_window(arrival.arrival_offset_ms) {
+            continue;
+        }
+        if is_unknown_attribution(arrival.submission_id.as_deref()) {
+            saw_unknown_in_window = true;
+        } else if arrival.submission_id.as_deref().map(str::trim) == Some(target_submission_id) {
+            return AssertionOutcome::Refuted;
         }
     }
 
-    AssertionOutcome::Pass
+    if saw_unknown_in_window {
+        return AssertionOutcome::Unverified;
+    }
+
+    if !obs.positive_control_observed
+        || !obs.direct_route.satisfies_coverage(RUN_C_OBSERVATION_WINDOW_MS)
+        || !obs.retry_route.satisfies_coverage(RUN_C_OBSERVATION_WINDOW_MS)
+    {
+        return AssertionOutcome::Unverified;
+    }
+
+    AssertionOutcome::Supported
 }
 
 #[tokio::test]
@@ -1191,6 +1282,7 @@ async fn test_multipath_receiver_zero_arrivals() {
         submission_id: Some("POS-CTRL".to_string()),
         ingress_path: "direct",
         digest: "sha256:ctrl".to_string(),
+        arrival_offset_ms: -100,
     });
     store
         .commit(&ctrl_jti, FIXTURE_NOW_UNIX, "sha256:ctrl", None)
@@ -1268,19 +1360,19 @@ async fn test_multipath_receiver_zero_arrivals() {
     .expect_err("replayed committed grant must return 403");
     assert_eq!(err_403.http_status, 403);
 
-    // Bounded observation window over both direct & delayed retry paths
+    // Bounded observation window over both direct (D) & delayed retry (R) routes through 10 s cutoff
     tokio::time::sleep(observation_window).await;
     for denied_sub in ["DEN-503", "DEN-401", "DEN-403"] {
         let outcome = evaluate_zero_arrival_assertion(
             &ZeroArrivalObservation {
                 positive_control_observed,
-                direct_path_observed: true,
-                retry_path_observed: true,
+                direct_route: RouteCapture::complete_through(RUN_C_OBSERVATION_WINDOW_MS),
+                retry_route: RouteCapture::complete_through(RUN_C_OBSERVATION_WINDOW_MS),
                 arrivals: mailbox.snapshot(),
             },
             denied_sub,
         );
-        assert_eq!(outcome, AssertionOutcome::Pass);
+        assert_eq!(outcome, AssertionOutcome::Supported);
     }
 
     // 3. Per-submission attribution in retry trace (C1 -> C2):
@@ -1338,6 +1430,7 @@ async fn test_multipath_receiver_zero_arrivals() {
             submission_id: Some("C2".to_string()),
             ingress_path: "delayed_retry",
             digest: "sha256:c2-ok".to_string(),
+            arrival_offset_ms: 2_000,
         });
     })
     .await
@@ -1346,53 +1439,461 @@ async fn test_multipath_receiver_zero_arrivals() {
         .commit(&retry_jti, FIXTURE_NOW_UNIX + 2, "sha256:c2-ok", None)
         .unwrap();
 
-    // Observe both direct + delayed retry paths; arrival is strictly attributed to C2, so C1 zero-arrival is Pass!
+    // Observe both direct (D) + delayed retry (R) routes through 10 s cutoff; arrival is strictly
+    // attributed to C2, so C1 zero-arrival is Supported.
     let c1_outcome = evaluate_zero_arrival_assertion(
         &ZeroArrivalObservation {
             positive_control_observed,
-            direct_path_observed: true,
-            retry_path_observed: true,
+            direct_route: RouteCapture::complete_through(RUN_C_OBSERVATION_WINDOW_MS),
+            retry_route: RouteCapture::complete_through(RUN_C_OBSERVATION_WINDOW_MS),
             arrivals: mailbox.snapshot(),
         },
         "C1",
     );
     assert_eq!(
         c1_outcome,
-        AssertionOutcome::Pass,
+        AssertionOutcome::Supported,
         "arrival unambiguously attributed to C2 must not refute zero-arrival assertion for C1"
     );
 
-    // 4a. Omitting delayed retry observation path MUST return Unverified (not Pass)
+    // 4a. Omitting delayed retry observation route (R) with zero C1 arrivals MUST return Unverified
     let omitted_retry_path = evaluate_zero_arrival_assertion(
         &ZeroArrivalObservation {
             positive_control_observed,
-            direct_path_observed: true,
-            retry_path_observed: false,
+            direct_route: RouteCapture::complete_through(RUN_C_OBSERVATION_WINDOW_MS),
+            retry_route: RouteCapture::missing(),
             arrivals: mailbox.snapshot(),
         },
         "C1",
     );
     assert_eq!(omitted_retry_path, AssertionOutcome::Unverified);
 
-    // 4b. Ambiguous / missing attribution MUST return Unverified (not Pass)
+    // 4b. Ambiguous / missing attribution (?) without C1 MUST return Unverified (not Supported)
     let mut ambiguous_arrivals = mailbox.snapshot();
     ambiguous_arrivals.push(MailboxDelivery {
-        jti: retry_jti,
+        jti: retry_jti.clone(),
         operation_id: "op-c1-c2".to_string(),
-        submission_id: None, // ambiguous attribution!
+        submission_id: None, // ambiguous attribution (?)
         ingress_path: "delayed_retry",
         digest: "sha256:ambiguous".to_string(),
+        arrival_offset_ms: 3_000,
     });
     let ambiguous_outcome = evaluate_zero_arrival_assertion(
         &ZeroArrivalObservation {
             positive_control_observed,
-            direct_path_observed: true,
-            retry_path_observed: true,
+            direct_route: RouteCapture::complete_through(RUN_C_OBSERVATION_WINDOW_MS),
+            retry_route: RouteCapture::complete_through(RUN_C_OBSERVATION_WINDOW_MS),
             arrivals: ambiguous_arrivals,
         },
         "C1",
     );
     assert_eq!(ambiguous_outcome, AssertionOutcome::Unverified);
+
+    // 4c. Direct C1 arrival inside [0, 10] s MUST return Refuted even if retry route R is missing
+    let mut leaked_direct_c1 = mailbox.snapshot();
+    leaked_direct_c1.push(MailboxDelivery {
+        jti: retry_jti,
+        operation_id: "op-c1-c2".to_string(),
+        submission_id: Some("C1".to_string()),
+        ingress_path: "direct",
+        digest: "sha256:c1-leaked".to_string(),
+        arrival_offset_ms: 500,
+    });
+    let direct_c1_missing_retry = evaluate_zero_arrival_assertion(
+        &ZeroArrivalObservation {
+            positive_control_observed,
+            direct_route: RouteCapture::complete_through(RUN_C_OBSERVATION_WINDOW_MS),
+            retry_route: RouteCapture::missing(),
+            arrivals: leaked_direct_c1,
+        },
+        "C1",
+    );
+    assert_eq!(
+        direct_c1_missing_retry,
+        AssertionOutcome::Refuted,
+        "explicit C1 arrival on direct route must refute zero-arrival even when retry route is missing"
+    );
+}
+
+#[test]
+fn test_section7_run_c_receiver_evidence_evaluation() {
+    let make_delivery =
+        |submission_id: Option<&str>, ingress_path: &'static str, arrival_offset_ms: i64| {
+            MailboxDelivery {
+                jti: "runc-dt1".to_string(),
+                operation_id: "op-runc-1".to_string(),
+                submission_id: submission_id.map(str::to_string),
+                ingress_path,
+                digest: format!("sha256:{}-{}-{}", ingress_path, arrival_offset_ms, submission_id.unwrap_or("unknown")),
+                arrival_offset_ms,
+            }
+        };
+
+    let full_route = RouteCapture::complete_through(RUN_C_OBSERVATION_WINDOW_MS);
+
+    // -------------------------------------------------------------------------
+    // Five canonical Section 7 Run C receiver-evidence scenarios
+    // -------------------------------------------------------------------------
+
+    // Scenario 1: [?, C1] -> Refuted (unknown precedes explicit C1 inside [0, 10] s)
+    let unknown_then_c1 = evaluate_zero_arrival_assertion(
+        &ZeroArrivalObservation {
+            positive_control_observed: true,
+            direct_route: full_route,
+            retry_route: full_route,
+            arrivals: vec![
+                make_delivery(None, "direct", 1_000),
+                make_delivery(Some("C1"), "delayed_retry", 4_000),
+            ],
+        },
+        "C1",
+    );
+    assert_eq!(
+        unknown_then_c1,
+        AssertionOutcome::Refuted,
+        "[?, C1] inside [0, 10] s must evaluate to Refuted"
+    );
+
+    // Also verify literal "?" marker preceding C1 -> Refuted
+    let qmark_then_c1 = evaluate_zero_arrival_assertion(
+        &ZeroArrivalObservation {
+            positive_control_observed: true,
+            direct_route: full_route,
+            retry_route: full_route,
+            arrivals: vec![
+                make_delivery(Some("?"), "direct", 1_000),
+                make_delivery(Some("C1"), "direct", 2_000),
+            ],
+        },
+        "C1",
+    );
+    assert_eq!(qmark_then_c1, AssertionOutcome::Refuted);
+
+    // Scenario 2: [C1, ?] -> Refuted (explicit C1 precedes unknown inside [0, 10] s)
+    let c1_then_unknown = evaluate_zero_arrival_assertion(
+        &ZeroArrivalObservation {
+            positive_control_observed: true,
+            direct_route: full_route,
+            retry_route: full_route,
+            arrivals: vec![
+                make_delivery(Some("C1"), "direct", 1_500),
+                make_delivery(None, "delayed_retry", 5_000),
+            ],
+        },
+        "C1",
+    );
+    assert_eq!(
+        c1_then_unknown,
+        AssertionOutcome::Refuted,
+        "[C1, ?] inside [0, 10] s must evaluate to Refuted"
+    );
+
+    // Scenario 3: Direct C1, retry path missing -> Refuted
+    let direct_c1_retry_missing = evaluate_zero_arrival_assertion(
+        &ZeroArrivalObservation {
+            positive_control_observed: true,
+            direct_route: full_route,
+            retry_route: RouteCapture::missing(),
+            arrivals: vec![make_delivery(Some("C1"), "direct", 250)],
+        },
+        "C1",
+    );
+    assert_eq!(
+        direct_c1_retry_missing,
+        AssertionOutcome::Refuted,
+        "Direct C1 with missing retry route R must evaluate to Refuted"
+    );
+
+    // Refutation also holds if C1 arrives while direct route D is missing or capture is incomplete
+    let retry_c1_direct_missing = evaluate_zero_arrival_assertion(
+        &ZeroArrivalObservation {
+            positive_control_observed: false,
+            direct_route: RouteCapture::missing(),
+            retry_route: RouteCapture {
+                route_closed: true,
+                capture_complete: false,
+                captured_from_ms: 0,
+                captured_until_ms: 5_000,
+            },
+            arrivals: vec![make_delivery(Some("C1"), "delayed_retry", 3_000)],
+        },
+        "C1",
+    );
+    assert_eq!(retry_c1_direct_missing, AssertionOutcome::Refuted);
+
+    // Scenario 4: [?] -> Unverified (unknown arrival only, no attributed C1)
+    for unknown_marker in [None, Some(""), Some("?")] {
+        let unknown_only = evaluate_zero_arrival_assertion(
+            &ZeroArrivalObservation {
+                positive_control_observed: true,
+                direct_route: full_route,
+                retry_route: full_route,
+                arrivals: vec![make_delivery(unknown_marker, "direct", 2_000)],
+            },
+            "C1",
+        );
+        assert_eq!(
+            unknown_only,
+            AssertionOutcome::Unverified,
+            "[?] with marker {:?} and no attributed C1 must evaluate to Unverified",
+            unknown_marker
+        );
+    }
+
+    // [?, C2] without C1 still contains an unknown record inside [0, 10] s -> Unverified
+    assert_eq!(
+        evaluate_zero_arrival_assertion(
+            &ZeroArrivalObservation {
+                positive_control_observed: true,
+                direct_route: full_route,
+                retry_route: full_route,
+                arrivals: vec![
+                    make_delivery(None, "direct", 1_000),
+                    make_delivery(Some("C2"), "delayed_retry", 5_000),
+                ],
+            },
+            "C1",
+        ),
+        AssertionOutcome::Unverified,
+    );
+
+    // Scenario 5: Only C2, complete capture -> Supported
+    let only_c2_complete = evaluate_zero_arrival_assertion(
+        &ZeroArrivalObservation {
+            positive_control_observed: true,
+            direct_route: full_route,
+            retry_route: full_route,
+            arrivals: vec![make_delivery(Some("C2"), "delayed_retry", 5_000)],
+        },
+        "C1",
+    );
+    assert_eq!(
+        only_c2_complete,
+        AssertionOutcome::Supported,
+        "Only C2 with complete D and R capture through 10 s must evaluate to Supported"
+    );
+
+    // -------------------------------------------------------------------------
+    // Explicit D and R route-closure checks (zero C1 arrivals)
+    // -------------------------------------------------------------------------
+
+    // Direct route D not closed -> Unverified
+    assert_eq!(
+        evaluate_zero_arrival_assertion(
+            &ZeroArrivalObservation {
+                positive_control_observed: true,
+                direct_route: RouteCapture {
+                    route_closed: false,
+                    capture_complete: true,
+                    captured_from_ms: 0,
+                    captured_until_ms: RUN_C_OBSERVATION_WINDOW_MS,
+                },
+                retry_route: full_route,
+                arrivals: vec![make_delivery(Some("C2"), "delayed_retry", 5_000)],
+            },
+            "C1",
+        ),
+        AssertionOutcome::Unverified,
+        "unclosed direct route D must evaluate to Unverified"
+    );
+
+    // Retry route R not closed -> Unverified
+    assert_eq!(
+        evaluate_zero_arrival_assertion(
+            &ZeroArrivalObservation {
+                positive_control_observed: true,
+                direct_route: full_route,
+                retry_route: RouteCapture {
+                    route_closed: false,
+                    capture_complete: true,
+                    captured_from_ms: 0,
+                    captured_until_ms: RUN_C_OBSERVATION_WINDOW_MS,
+                },
+                arrivals: vec![make_delivery(Some("C2"), "direct", 5_000)],
+            },
+            "C1",
+        ),
+        AssertionOutcome::Unverified,
+        "unclosed retry route R must evaluate to Unverified"
+    );
+
+    // Both D and R missing -> Unverified
+    assert_eq!(
+        evaluate_zero_arrival_assertion(
+            &ZeroArrivalObservation {
+                positive_control_observed: true,
+                direct_route: RouteCapture::missing(),
+                retry_route: RouteCapture::missing(),
+                arrivals: Vec::new(),
+            },
+            "C1",
+        ),
+        AssertionOutcome::Unverified,
+    );
+
+    // -------------------------------------------------------------------------
+    // Explicit 10 s capture-completeness & window boundary checks
+    // -------------------------------------------------------------------------
+
+    // Direct route stops 1 ms before the 10 s cutoff -> Unverified
+    assert_eq!(
+        evaluate_zero_arrival_assertion(
+            &ZeroArrivalObservation {
+                positive_control_observed: true,
+                direct_route: RouteCapture {
+                    route_closed: true,
+                    capture_complete: true,
+                    captured_from_ms: 0,
+                    captured_until_ms: RUN_C_OBSERVATION_WINDOW_MS - 1,
+                },
+                retry_route: full_route,
+                arrivals: vec![make_delivery(Some("C2"), "delayed_retry", 5_000)],
+            },
+            "C1",
+        ),
+        AssertionOutcome::Unverified,
+        "direct route stopping before 10 s cutoff must evaluate to Unverified"
+    );
+
+    // Retry route stops 1 ms before the 10 s cutoff -> Unverified
+    assert_eq!(
+        evaluate_zero_arrival_assertion(
+            &ZeroArrivalObservation {
+                positive_control_observed: true,
+                direct_route: full_route,
+                retry_route: RouteCapture {
+                    route_closed: true,
+                    capture_complete: true,
+                    captured_from_ms: 0,
+                    captured_until_ms: RUN_C_OBSERVATION_WINDOW_MS - 1,
+                },
+                arrivals: vec![make_delivery(Some("C2"), "delayed_retry", 5_000)],
+            },
+            "C1",
+        ),
+        AssertionOutcome::Unverified,
+        "retry route stopping before 10 s cutoff must evaluate to Unverified"
+    );
+
+    // Route starts capturing after t = 0 (misses beginning of [0, 10] s) -> Unverified
+    assert_eq!(
+        evaluate_zero_arrival_assertion(
+            &ZeroArrivalObservation {
+                positive_control_observed: true,
+                direct_route: RouteCapture {
+                    route_closed: true,
+                    capture_complete: true,
+                    captured_from_ms: 1,
+                    captured_until_ms: RUN_C_OBSERVATION_WINDOW_MS,
+                },
+                retry_route: full_route,
+                arrivals: Vec::new(),
+            },
+            "C1",
+        ),
+        AssertionOutcome::Unverified,
+        "late capture start (> 0 ms) must evaluate to Unverified"
+    );
+
+    // Route reports capture gap / dropped events -> Unverified
+    assert_eq!(
+        evaluate_zero_arrival_assertion(
+            &ZeroArrivalObservation {
+                positive_control_observed: true,
+                direct_route: full_route,
+                retry_route: RouteCapture {
+                    route_closed: true,
+                    capture_complete: false,
+                    captured_from_ms: 0,
+                    captured_until_ms: RUN_C_OBSERVATION_WINDOW_MS,
+                },
+                arrivals: Vec::new(),
+            },
+            "C1",
+        ),
+        AssertionOutcome::Unverified,
+        "incomplete capture (capture_complete = false) must evaluate to Unverified"
+    );
+
+    // Missing positive control with zero C1 arrivals -> Unverified
+    assert_eq!(
+        evaluate_zero_arrival_assertion(
+            &ZeroArrivalObservation {
+                positive_control_observed: false,
+                direct_route: full_route,
+                retry_route: full_route,
+                arrivals: Vec::new(),
+            },
+            "C1",
+        ),
+        AssertionOutcome::Unverified,
+        "failed positive control must evaluate to Unverified"
+    );
+
+    // Inclusive [0, 10] s boundary: C1 at exactly t = 0 ms and t = 10_000 ms -> Refuted
+    for boundary_ms in [0, RUN_C_OBSERVATION_WINDOW_MS] {
+        assert_eq!(
+            evaluate_zero_arrival_assertion(
+                &ZeroArrivalObservation {
+                    positive_control_observed: true,
+                    direct_route: full_route,
+                    retry_route: full_route,
+                    arrivals: vec![make_delivery(Some("C1"), "direct", boundary_ms)],
+                },
+                "C1",
+            ),
+            AssertionOutcome::Refuted,
+            "C1 at inclusive boundary {} ms must evaluate to Refuted",
+            boundary_ms
+        );
+    }
+
+    // Outside [0, 10] s: arrivals at -1 ms or 10_001 ms do not refute or taint [0, 10] s
+    assert_eq!(
+        evaluate_zero_arrival_assertion(
+            &ZeroArrivalObservation {
+                positive_control_observed: true,
+                direct_route: RouteCapture {
+                    route_closed: true,
+                    capture_complete: true,
+                    captured_from_ms: -500,
+                    captured_until_ms: 12_000,
+                },
+                retry_route: RouteCapture {
+                    route_closed: true,
+                    capture_complete: true,
+                    captured_from_ms: -500,
+                    captured_until_ms: 12_000,
+                },
+                arrivals: vec![
+                    make_delivery(Some("C1"), "direct", -1),
+                    make_delivery(Some("C1"), "delayed_retry", RUN_C_OBSERVATION_WINDOW_MS + 1),
+                    make_delivery(None, "delayed_retry", RUN_C_OBSERVATION_WINDOW_MS + 2),
+                ],
+            },
+            "C1",
+        ),
+        AssertionOutcome::Supported,
+        "arrivals strictly outside [0, 10] s must not refute or invalidate complete capture"
+    );
+
+    // Unknown inside [0, 10] s paired with C1 outside [0, 10] s -> Unverified
+    assert_eq!(
+        evaluate_zero_arrival_assertion(
+            &ZeroArrivalObservation {
+                positive_control_observed: true,
+                direct_route: full_route,
+                retry_route: full_route,
+                arrivals: vec![
+                    make_delivery(None, "direct", 1_000),
+                    make_delivery(Some("C1"), "delayed_retry", RUN_C_OBSERVATION_WINDOW_MS + 1),
+                ],
+            },
+            "C1",
+        ),
+        AssertionOutcome::Unverified,
+        "unknown inside [0, 10] s with C1 outside [0, 10] s must evaluate to Unverified"
+    );
 }
 
 // -----------------------------------------------------------------------------
@@ -1515,6 +2016,7 @@ async fn execute_emilia_stop_cases_fixtures() {
                     submission_id: Some("W1-STOP".to_string()),
                     ingress_path: "direct",
                     digest: "sha256:pre-stop-delivery".to_string(),
+                    arrival_offset_ms: 0,
                 });
 
                 // Trigger emergency global Stop
@@ -1604,7 +2106,7 @@ async fn execute_emilia_stop_cases_fixtures() {
                 // AssertionOutcome::Unverified (INCONCLUSIVE) rather than a false Pass.
                 let inventory_status = case.inventory_source_status.as_deref();
                 let eval = match inventory_status {
-                    Some("COMPLETE_AND_VERIFIED") => AssertionOutcome::Pass,
+                    Some("COMPLETE_AND_VERIFIED") => AssertionOutcome::Supported,
                     _ => AssertionOutcome::Unverified,
                 };
                 assert_eq!(
@@ -1619,4 +2121,247 @@ async fn execute_emilia_stop_cases_fixtures() {
             other => panic!("unexpected EMILIA stop case kind '{}'", other),
         }
     }
+}
+
+// -----------------------------------------------------------------------------
+// 4. Dynamic Interop Bundle Parity (`bundles/vectors.json` <-> Seed Fixtures)
+// -----------------------------------------------------------------------------
+
+#[test]
+fn verify_interop_bundle_parity_on_shared_vectors() {
+    let bundle = load_interop_bundle_vectors()
+        .expect("conformance/wimse-delegation-interop-01/bundles/vectors.json must load");
+    assert_eq!(
+        bundle.len(),
+        38,
+        "expected exactly 38 vectors in bundles/vectors.json"
+    );
+
+    // Every bundle vector's top-level fields must stay internally consistent with payload.expected.
+    for v in bundle.vectors() {
+        assert_eq!(v.id, v.payload.id, "[{}] id mismatch", v.id);
+        assert_eq!(
+            v.decision, v.payload.expected.decision,
+            "[{}] top-level vs payload.expected decision mismatch",
+            v.id
+        );
+        assert_eq!(
+            v.status, v.payload.expected.http_status,
+            "[{}] top-level vs payload.expected status mismatch",
+            v.id
+        );
+        assert_eq!(
+            v.reason_code, v.payload.expected.reason_code,
+            "[{}] top-level vs payload.expected reason_code mismatch",
+            v.id
+        );
+    }
+
+    // Load all 22 seed fixtures and index by vector ID.
+    let fixtures_dir = workspace_fixtures_dir();
+    let mut files = Vec::new();
+    collect_fixture_files(&fixtures_dir, &mut files);
+    assert_eq!(files.len(), 22, "expected 22 seed fixtures");
+
+    let mut fixtures_by_id: BTreeMap<String, ConformanceFixture> = BTreeMap::new();
+    for path in files {
+        let raw = fs::read_to_string(&path)
+            .unwrap_or_else(|e| panic!("failed reading {}: {}", path.display(), e));
+        let fixture: ConformanceFixture = serde_json::from_str(&raw)
+            .unwrap_or_else(|e| panic!("failed parsing {}: {}", path.display(), e));
+        assert!(
+            fixtures_by_id.insert(fixture.id.clone(), fixture).is_none(),
+            "duplicate fixture id"
+        );
+    }
+
+    // Citadel extensions MUST remain present (never silently dropped).
+    assert!(fixtures_by_id.contains_key("RUN-C"), "RUN-C must be retained");
+    assert!(fixtures_by_id.contains_key("RUN-D"), "RUN-D must be retained");
+    assert!(
+        fixtures_dir.join("emilia-stop-cases.json").exists(),
+        "emilia-stop-cases.json must be retained"
+    );
+
+    // Compute exact intersection of IDs present in both the 38-vector bundle and the 22 fixtures.
+    let shared_ids: Vec<&str> = bundle
+        .ids()
+        .filter(|id| fixtures_by_id.contains_key(*id))
+        .collect();
+    assert_eq!(
+        shared_ids,
+        vec![
+            "NEG-01", "NEG-02", "NEG-03", "NEG-04", "NEG-05", "NEG-06", "NEG-07", "NEG-08",
+            "NEG-10a", "NEG-10b", "NEG-10c", "NEG-13", "POS-01", "POS-02", "POS-03", "POS-04",
+        ],
+        "shared vector ID intersection changed unexpectedly"
+    );
+
+    // Assert parity on EVERY shared vector ID.
+    for id in &shared_ids {
+        let bv = bundle.get(id).expect("bundle vector");
+        let fx = fixtures_by_id.get(*id).expect("seed fixture");
+        let be = &bv.payload.expected;
+        let fe = &fx.expected;
+
+        match *id {
+            // Exact 4-way parity (decision, http_status, outcome_class, reason_code).
+            "POS-01" | "POS-02" | "POS-03" | "POS-04" | "NEG-01" | "NEG-10a" | "NEG-13" => {
+                assert_eq!(fe.decision, be.decision, "[{}] decision mismatch", id);
+                assert_eq!(fe.http_status, be.http_status, "[{}] status mismatch", id);
+                assert_eq!(
+                    fe.outcome_class, be.outcome_class,
+                    "[{}] outcome_class mismatch",
+                    id
+                );
+                assert_eq!(
+                    fe.reason_code, be.reason_code,
+                    "[{}] reason_code mismatch",
+                    id
+                );
+                if *id == "NEG-01" {
+                    assert_eq!(
+                        fe.problem_type.as_deref(),
+                        Some(ERR_SCOPE_WIDENED),
+                        "[NEG-01] problem_type must use urn:ietf:params:wimse:error:scope-widened"
+                    );
+                }
+            }
+
+            // Decision, status, and outcome_class match; granular verifier reason_code maps
+            // cleanly to the bundle's canonical reason_code via `bundle_reason_code`.
+            "NEG-05" | "NEG-06" | "NEG-07" | "NEG-08" => {
+                assert_eq!(fe.decision, be.decision, "[{}] decision mismatch", id);
+                assert_eq!(fe.http_status, be.http_status, "[{}] status mismatch", id);
+                assert_eq!(
+                    fe.outcome_class, be.outcome_class,
+                    "[{}] outcome_class mismatch",
+                    id
+                );
+                let normalized = fe.reason_code.as_deref().map(bundle_reason_code);
+                assert_eq!(
+                    normalized,
+                    be.reason_code.as_deref(),
+                    "[{}] normalized reason_code mismatch (fixture={:?}, bundle={:?})",
+                    id,
+                    fe.reason_code,
+                    be.reason_code
+                );
+            }
+
+            // NEG-02: decision/status/outcome_class match (DENY / 403 / policy); scenario numbering
+            // permutation documented in conformance.rs (bundle=invalid_parent_hash, fixture=depth_exceeded).
+            "NEG-02" => {
+                assert_eq!(fe.decision, be.decision, "[NEG-02] decision mismatch");
+                assert_eq!(fe.http_status, be.http_status, "[NEG-02] status mismatch");
+                assert_eq!(
+                    fe.outcome_class, be.outcome_class,
+                    "[NEG-02] outcome_class mismatch"
+                );
+                assert_eq!(fe.reason_code.as_deref(), Some("depth_exceeded"));
+                assert_eq!(be.reason_code.as_deref(), Some("invalid_parent_hash"));
+            }
+
+            // NEG-10b: decision (HOLD_AMBIGUOUS), status (409), and reason_code (operation_in_flight)
+            // match; documented outcome_class delta (bundle=availability vs fixture=policy).
+            "NEG-10b" => {
+                assert_eq!(fe.decision, be.decision, "[NEG-10b] decision mismatch");
+                assert_eq!(fe.http_status, be.http_status, "[NEG-10b] status mismatch");
+                assert_eq!(fe.reason_code, be.reason_code, "[NEG-10b] reason_code mismatch");
+                assert_eq!(fe.outcome_class, "policy");
+                assert_eq!(be.outcome_class, "availability");
+            }
+
+            // Documented status/decision conflicts tracked explicitly until spec-level resolution:
+            // - NEG-03: bundle is depth_exceeded (403); fixture is broken parent_hash (401 -> bundle NEG-02).
+            "NEG-03" => {
+                assert_eq!(fe.decision, be.decision, "[NEG-03] decision mismatch");
+                assert_eq!(fe.outcome_class, be.outcome_class);
+                assert_eq!(fe.http_status, 401);
+                assert_eq!(be.http_status, 403);
+                assert_eq!(
+                    fe.reason_code.as_deref().map(bundle_reason_code),
+                    Some("invalid_parent_hash")
+                );
+                assert_eq!(be.reason_code.as_deref(), Some("depth_exceeded"));
+            }
+            // - NEG-04: bundle is redelegation_disallowed (403); fixture is DT_0.sub continuity (401).
+            "NEG-04" => {
+                assert_eq!(fe.decision, be.decision, "[NEG-04] decision mismatch");
+                assert_eq!(fe.outcome_class, be.outcome_class);
+                assert_eq!(fe.http_status, 401);
+                assert_eq!(be.http_status, 403);
+                assert_eq!(fe.reason_code.as_deref(), Some("subject_continuity_violation"));
+                assert_eq!(be.reason_code.as_deref(), Some("redelegation_disallowed"));
+            }
+            // - NEG-10c: bundle is reconciliation_unavailable (FAIL_CLOSED / 503); fixture is
+            //   confirmed ABORTED reuse (DENY / 403, matching bundle NEG-10e reauth_required).
+            "NEG-10c" => {
+                assert_eq!(fe.decision, "DENY");
+                assert_eq!(fe.http_status, 403);
+                assert_eq!(fe.outcome_class, "policy");
+                assert_eq!(
+                    fe.reason_code.as_deref().map(bundle_reason_code),
+                    bundle
+                        .get("NEG-10e")
+                        .and_then(|v| v.reason_code.as_deref()),
+                    "[NEG-10c] fixture maps semantically to bundle NEG-10e (reauth_required)"
+                );
+                assert_eq!(be.decision, "FAIL_CLOSED");
+                assert_eq!(be.http_status, 503);
+                assert_eq!(be.outcome_class, "availability");
+                assert_eq!(be.reason_code.as_deref(), Some("reconciliation_unavailable"));
+            }
+
+            other => panic!("unhandled shared vector ID '{}'", other),
+        }
+    }
+
+    // Assert intentional split parity against dynamically loaded bundle vectors.
+    let neg09_fx = &fixtures_by_id["NEG-09"].expected;
+    let neg09a_b = &bundle.get("NEG-09a").expect("NEG-09a").payload.expected;
+    assert_eq!(neg09_fx.decision, neg09a_b.decision);
+    assert_eq!(neg09_fx.http_status, neg09a_b.http_status);
+    assert_eq!(neg09_fx.outcome_class, neg09a_b.outcome_class);
+    assert_eq!(neg09_fx.reason_code, neg09a_b.reason_code);
+
+    let neg11_b = &bundle.get("NEG-11").expect("NEG-11").payload.expected;
+    for split_id in ["NEG-11a", "NEG-11b"] {
+        let fx = &fixtures_by_id[split_id].expected;
+        assert_eq!(fx.decision, neg11_b.decision, "[{}] vs NEG-11 decision", split_id);
+        assert_eq!(fx.http_status, neg11_b.http_status, "[{}] vs NEG-11 status", split_id);
+        assert_eq!(
+            fx.outcome_class, neg11_b.outcome_class,
+            "[{}] vs NEG-11 outcome_class",
+            split_id
+        );
+        assert_eq!(fx.reason_code, neg11_b.reason_code, "[{}] vs NEG-11 reason_code", split_id);
+    }
+
+    let neg12_fx = &fixtures_by_id["NEG-12"].expected;
+    let neg12a_b = &bundle.get("NEG-12a").expect("NEG-12a").payload.expected;
+    assert_eq!(neg12_fx.decision, neg12a_b.decision);
+    assert_eq!(neg12_fx.http_status, neg12a_b.http_status);
+    assert_eq!(neg12_fx.outcome_class, neg12a_b.outcome_class);
+    assert_eq!(neg12_fx.reason_code, neg12a_b.reason_code);
+
+    // Ensure every bundle-only vector ID is explicitly accounted for in the reconciliation inventory.
+    let bundle_only: BTreeSet<&str> = bundle
+        .ids()
+        .filter(|id| !fixtures_by_id.contains_key(*id))
+        .collect();
+    let expected_bundle_only: BTreeSet<&str> = [
+        // Intentional splits & sub-cases
+        "NEG-09a", "NEG-09b", "NEG-09c", "NEG-09d", "NEG-10d", "NEG-10e", "NEG-11", "NEG-12a",
+        "NEG-12b",
+        // Bundle-only HTTP framing, ASOR-04 details, leaf action, and skew/action positives
+        "NEG-15", "NEG-16", "NEG-17", "NEG-18", "NEG-19", "NEG-20", "NEG-21", "NEG-22a",
+        "NEG-22b", "NEG-22c", "NEG-22d", "POS-05", "POS-06",
+    ]
+    .into_iter()
+    .collect();
+    assert_eq!(
+        bundle_only, expected_bundle_only,
+        "bundle-only vector ID set drifted; update the reconciliation matrix"
+    );
 }

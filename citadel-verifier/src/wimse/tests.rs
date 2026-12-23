@@ -1453,3 +1453,79 @@ fn in_memory_jti_store_is_thread_safe_under_concurrent_acquisition() {
     assert_eq!(ok_count, 1, "exactly one thread must acquire the single-use jti");
     assert_eq!(conflict_count, 7);
 }
+
+#[test]
+fn neg01_scope_widening_emits_scope_widened_and_keeps_compat_alias() {
+    assert_eq!(ERR_SCOPE_WIDENED, "urn:ietf:params:wimse:error:scope-widened");
+    assert_eq!(ERR_SCOPE_ESCALATION, ERR_SCOPE_WIDENED);
+
+    let keys = TestKeys::generate();
+    let anchors = default_anchors(&keys);
+    let snapshot = StatusSnapshot::fresh(NOW_DEC_31);
+    let store = InMemoryJtiStore::new();
+    let anchor = SoftwareOnlyAnchor::new();
+
+    let mut c0 = root_grant_claims(NOW_DEC_31);
+    c0.scopes = scopes(&["payments:read"]);
+    let g0 = sign_grant(&c0, &keys.tda_kp, Some("tda-key-1"));
+
+    let mut c1 = child_grant_claims(&c0, &g0, "dt-1-widen", "spiffe://tenant-a.example/agent/exec");
+    c1.scopes = scopes(&["payments:read", "payments:initiate"]);
+    c1.cnf = Some(ConfirmationClaim {
+        jkt: keys.holder_jkt.clone(),
+    });
+    let g1 = sign_grant(&c1, &keys.tda_kp, Some("tda-key-1"));
+    let req = valid_request(&keys, &g1, NOW_DEC_31, "op-scope-widen");
+
+    let err = verify_delegation_request(
+        &req,
+        &[g0, g1],
+        &anchors,
+        &snapshot,
+        &store,
+        &anchor,
+        NOW_DEC_31,
+    )
+    .unwrap_err();
+    assert_eq!(err.http_status, 403);
+    assert_eq!(err.outcome_class, OutcomeClass::Policy);
+    assert_eq!(err.reason_code, "scope_widened");
+    assert_eq!(err.bundle_reason_code(), "scope_widened");
+    assert_eq!(err.error_uri, Some(ERR_SCOPE_WIDENED));
+    assert_eq!(err.conformance_code, Some("NEG-01"));
+}
+
+#[test]
+fn dynamic_interop_bundle_loader_parses_38_vectors_and_looks_up_by_id() {
+    let bundle = conformance::load_interop_bundle_vectors()
+        .expect("bundles/vectors.json must load cleanly");
+    assert_eq!(bundle.len(), 38);
+    assert!(!bundle.is_empty());
+
+    let neg01 = bundle.get("NEG-01").expect("NEG-01 must exist in bundle");
+    assert_eq!(neg01.decision, "DENY");
+    assert_eq!(neg01.status, 403);
+    assert_eq!(neg01.reason_code.as_deref(), Some("scope_widened"));
+    assert_eq!(neg01.payload.expected.outcome_class, "policy");
+
+    let pos01 = bundle.get("POS-01").expect("POS-01 must exist in bundle");
+    assert_eq!(pos01.decision, "ALLOW");
+    assert_eq!(pos01.status, 200);
+    assert_eq!(pos01.reason_code, None);
+
+    let neg22d = bundle.get("NEG-22d").expect("NEG-22d must exist in bundle");
+    assert_eq!(neg22d.status, 403);
+    assert_eq!(neg22d.reason_code.as_deref(), Some("action_unauthorized"));
+
+    assert!(bundle.get("DOES-NOT-EXIST").is_none());
+
+    // Spot-check bundle_reason_code normalization
+    assert_eq!(bundle_reason_code("scope_widened"), "scope_widened");
+    assert_eq!(bundle_reason_code("scope_escalation"), "scope_widened");
+    assert_eq!(bundle_reason_code("audience_mismatch"), "invalid_audience");
+    assert_eq!(bundle_reason_code("dpop_jkt_mismatch"), "invalid_dpop");
+    assert_eq!(bundle_reason_code("dpop_ath_mismatch"), "invalid_ath");
+    assert_eq!(bundle_reason_code("untrusted_issuer"), "invalid_issuer");
+    assert_eq!(bundle_reason_code("chain_integrity_violation"), "invalid_parent_hash");
+    assert_eq!(bundle_reason_code("grant_aborted"), "reauth_required");
+}

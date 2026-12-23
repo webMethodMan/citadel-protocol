@@ -50,8 +50,10 @@ pub use revocation::{
     verify_revocation_status, RevocationFailure, StatusSnapshot, StatusSnapshotProvider,
 };
 
-/// WIMSE error URI for scope escalation across hops (NEG-01).
-pub const ERR_SCOPE_ESCALATION: &str = "urn:ietf:params:wimse:error:scope-escalation";
+/// WIMSE error URI for scope widening across hops (NEG-01).
+pub const ERR_SCOPE_WIDENED: &str = "urn:ietf:params:wimse:error:scope-widened";
+/// Compatibility alias for [`ERR_SCOPE_WIDENED`] retained for existing callers and unit tests.
+pub const ERR_SCOPE_ESCALATION: &str = ERR_SCOPE_WIDENED;
 /// WIMSE error URI for monotonic attenuation violations (NEG-01).
 pub const ERR_ATTENUATION_VIOLATION: &str = "urn:ietf:params:wimse:error:attenuation-violation";
 /// WIMSE error URI for delegation depth limit or redelegation prohibition (NEG-02).
@@ -416,6 +418,10 @@ pub struct VerificationError {
 }
 
 impl VerificationError {
+    pub fn bundle_reason_code(&self) -> &str {
+        bundle_reason_code(self.reason_code)
+    }
+
     fn unauthorized(
         reason_code: &'static str,
         error_uri: Option<&'static str>,
@@ -1130,6 +1136,45 @@ fn audience_contains_target(aud_list: &[String], normalized_target_uri: &str) ->
     })
 }
 
+/// Maps Citadel's granular `VerificationError::reason_code` strings to the canonical
+/// reason code taxonomy used by `conformance/wimse-delegation-interop-01/bundles/vectors.json`.
+///
+/// Granular verifier codes (such as `dpop_jkt_mismatch`, `dpop_private_jwk`, `audience_mismatch`,
+/// and `untrusted_issuer`) remain preserved on [`VerificationError::reason_code`] for diagnostics
+/// and existing unit tests, while this helper normalizes them to the interop bundle vocabulary.
+pub fn bundle_reason_code(reason_code: &str) -> &str {
+    match reason_code {
+        "scope_escalation" | "scope_widened" => "scope_widened",
+        "audience_mismatch" => "invalid_audience",
+        "dpop_missing"
+        | "dpop_invalid_proof"
+        | "dpop_invalid_typ"
+        | "dpop_missing_jwk"
+        | "dpop_private_jwk"
+        | "dpop_invalid_signature"
+        | "dpop_malformed_claims"
+        | "dpop_missing_jti"
+        | "dpop_htm_mismatch"
+        | "dpop_invalid_htu"
+        | "dpop_invalid_target_uri"
+        | "dpop_htu_mismatch"
+        | "dpop_iat_future"
+        | "dpop_iat_stale"
+        | "missing_cnf_jkt"
+        | "dpop_invalid_jwk"
+        | "dpop_jkt_mismatch"
+        | "dpop_replay" => "invalid_dpop",
+        "dpop_ath_mismatch" => "invalid_ath",
+        "untrusted_issuer" | "invalid_signature" => "invalid_issuer",
+        "chain_integrity_violation" => "invalid_parent_hash",
+        "grant_aborted" => "reauth_required",
+        "insufficient_scope" | "resource_not_allowed" | "max_spend_exceeded" => {
+            "action_unauthorized"
+        }
+        other => other,
+    }
+}
+
 fn map_core_chain_error(err: WimseError) -> VerificationError {
     match &err {
         WimseError::UntrustedTda { .. } | WimseError::InvalidSignature { .. } => {
@@ -1202,8 +1247,8 @@ fn map_core_chain_error(err: WimseError) -> VerificationError {
             err.to_string(),
         ),
         WimseError::ScopeEscalation { .. } => VerificationError::forbidden(
-            "scope_escalation",
-            Some(ERR_SCOPE_ESCALATION),
+            "scope_widened",
+            Some(ERR_SCOPE_WIDENED),
             Some("NEG-01"),
             err.to_string(),
         ),
