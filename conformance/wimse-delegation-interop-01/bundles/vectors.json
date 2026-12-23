@@ -1,0 +1,3645 @@
+[
+  {
+    "id": "NEG-01",
+    "title": "Scope widen or duplicate entry",
+    "decision": "DENY",
+    "status": 403,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "scope_widened",
+    "reason_code": "scope_widened",
+    "sourcefile": "conformance/fixtures/negative/NEG-01-scope-widening-or-dupe.json",
+    "payload": {
+      "id": "NEG-01",
+      "title": "Scope widen or duplicate entry",
+      "section_ref": "Section 4.2",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-01",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-01",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 403,
+        "outcome_class": "policy",
+        "reason_code": "scope_widened",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-02",
+    "title": "Broken parent linkage hash",
+    "decision": "DENY",
+    "status": 403,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "invalid_parent_hash",
+    "reason_code": "invalid_parent_hash",
+    "sourcefile": "conformance/fixtures/negative/NEG-02-broken-par-hash.json",
+    "payload": {
+      "id": "NEG-02",
+      "title": "Broken parent linkage hash",
+      "section_ref": "Section 2.2",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-02",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-02",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 403,
+        "outcome_class": "policy",
+        "reason_code": "invalid_parent_hash",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-03",
+    "title": "Depth limit exceeded or missing",
+    "decision": "DENY",
+    "status": 403,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "depth_exceeded",
+    "reason_code": "depth_exceeded",
+    "sourcefile": "conformance/fixtures/negative/NEG-03-depth-exceeded.json",
+    "payload": {
+      "id": "NEG-03",
+      "title": "Depth limit exceeded or missing",
+      "section_ref": "Section 2.2",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-03",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-03",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 403,
+        "outcome_class": "policy",
+        "reason_code": "depth_exceeded",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-04",
+    "title": "Redelegation not permitted",
+    "decision": "DENY",
+    "status": 403,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "redelegation_disallowed",
+    "reason_code": "redelegation_disallowed",
+    "sourcefile": "conformance/fixtures/negative/NEG-04-redelegation-disallowed.json",
+    "payload": {
+      "id": "NEG-04",
+      "title": "Redelegation not permitted",
+      "section_ref": "Section 2.2",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-04",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-04",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 403,
+        "outcome_class": "policy",
+        "reason_code": "redelegation_disallowed",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-05",
+    "title": "Target audience mismatch",
+    "decision": "DENY",
+    "status": 403,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "invalid_audience",
+    "reason_code": "invalid_audience",
+    "sourcefile": "conformance/fixtures/negative/NEG-05-audience-mismatch.json",
+    "payload": {
+      "id": "NEG-05",
+      "title": "Target audience mismatch",
+      "section_ref": "Section 3.1",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-05",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-05",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 403,
+        "outcome_class": "policy",
+        "reason_code": "invalid_audience",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-06",
+    "title": "Invalid DPoP proof or cnf.jkt binding",
+    "decision": "DENY",
+    "status": 401,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "invalid_dpop",
+    "reason_code": "invalid_dpop",
+    "sourcefile": "conformance/fixtures/negative/NEG-06-invalid-dpop.json",
+    "payload": {
+      "id": "NEG-06",
+      "title": "Invalid DPoP proof or cnf.jkt binding",
+      "section_ref": "Section 3.3",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-06",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-06",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 401,
+        "outcome_class": "policy",
+        "reason_code": "invalid_dpop",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-07",
+    "title": "DPoP ath claim mismatch",
+    "decision": "DENY",
+    "status": 401,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "invalid_ath",
+    "reason_code": "invalid_ath",
+    "sourcefile": "conformance/fixtures/negative/NEG-07-invalid-ath.json",
+    "payload": {
+      "id": "NEG-07",
+      "title": "DPoP ath claim mismatch",
+      "section_ref": "Section 3.3",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-07",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-07",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 401,
+        "outcome_class": "policy",
+        "reason_code": "invalid_ath",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-08",
+    "title": "Untrusted issuer or key binding",
+    "decision": "DENY",
+    "status": 401,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "invalid_issuer",
+    "reason_code": "invalid_issuer",
+    "sourcefile": "conformance/fixtures/negative/NEG-08-invalid-issuer.json",
+    "payload": {
+      "id": "NEG-08",
+      "title": "Untrusted issuer or key binding",
+      "section_ref": "Section 3.3",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-08",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-08",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 401,
+        "outcome_class": "policy",
+        "reason_code": "invalid_issuer",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-09a",
+    "title": "Expired grant (exp)",
+    "decision": "DENY",
+    "status": 401,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "token_expired",
+    "reason_code": "token_expired",
+    "sourcefile": "conformance/fixtures/negative/NEG-09a-expired-grant.json",
+    "payload": {
+      "id": "NEG-09a",
+      "title": "Expired grant (exp)",
+      "section_ref": "Section 3.2",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-09a",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-09a",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765583880,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 401,
+        "outcome_class": "policy",
+        "reason_code": "token_expired",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-09b",
+    "title": "Future iat beyond clock skew",
+    "decision": "DENY",
+    "status": 401,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "token_not_yet_valid",
+    "reason_code": "token_not_yet_valid",
+    "sourcefile": "conformance/fixtures/negative/NEG-09b-future-iat.json",
+    "payload": {
+      "id": "NEG-09b",
+      "title": "Future iat beyond clock skew",
+      "section_ref": "Section 3.2",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-09b",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-09b",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765584120,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 401,
+        "outcome_class": "policy",
+        "reason_code": "token_not_yet_valid",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-09c",
+    "title": "Future nbf beyond clock skew",
+    "decision": "DENY",
+    "status": 401,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "token_not_yet_valid",
+    "reason_code": "token_not_yet_valid",
+    "sourcefile": "conformance/fixtures/negative/NEG-09c-future-nbf.json",
+    "payload": {
+      "id": "NEG-09c",
+      "title": "Future nbf beyond clock skew",
+      "section_ref": "Section 3.2",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-09c",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-09c",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765584120,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 401,
+        "outcome_class": "policy",
+        "reason_code": "token_not_yet_valid",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-09d",
+    "title": "Child pre-dates parent lifetime",
+    "decision": "DENY",
+    "status": 403,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "validity_widened",
+    "reason_code": "validity_widened",
+    "sourcefile": "conformance/fixtures/negative/NEG-09d-child-predates-parent.json",
+    "payload": {
+      "id": "NEG-09d",
+      "title": "Child pre-dates parent lifetime",
+      "section_ref": "Section 3.2",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-09d",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-09d",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 403,
+        "outcome_class": "policy",
+        "reason_code": "validity_widened",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-10a",
+    "title": "Replay of COMMITTED jti",
+    "decision": "DENY",
+    "status": 403,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "grant_replayed",
+    "reason_code": "grant_replayed",
+    "sourcefile": "conformance/fixtures/negative/NEG-10a-committed-jti-replay.json",
+    "payload": {
+      "id": "NEG-10a",
+      "title": "Replay of COMMITTED jti",
+      "section_ref": "Section 3.4",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-10a",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-10a",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 403,
+        "outcome_class": "policy",
+        "reason_code": "grant_replayed",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      },
+      "jti_state": {
+        "single_use": true,
+        "prior_entries": [
+          {
+            "jti": "grant-leaf-01",
+            "state": "COMMITTED"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "NEG-10b",
+    "title": "IN_FLIGHT retry holds ambiguous",
+    "decision": "HOLD_AMBIGUOUS",
+    "status": 409,
+    "category": "Positive Conformance",
+    "summary": "",
+    "reason": "operation_in_flight",
+    "reason_code": "operation_in_flight",
+    "sourcefile": "conformance/fixtures/negative/NEG-10b-inflight-retry.json",
+    "payload": {
+      "id": "NEG-10b",
+      "title": "IN_FLIGHT retry holds ambiguous",
+      "section_ref": "Section 3.4",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-10b",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-10b",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "HOLD_AMBIGUOUS",
+        "http_status": 409,
+        "outcome_class": "availability",
+        "reason_code": "operation_in_flight",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      },
+      "jti_state": {
+        "single_use": true,
+        "prior_entries": [
+          {
+            "jti": "grant-leaf-01",
+            "state": "IN_FLIGHT"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "NEG-10c",
+    "title": "Unknown pre-dispatch reconciliation unavailable",
+    "decision": "FAIL_CLOSED",
+    "status": 503,
+    "category": "Positive Conformance",
+    "summary": "",
+    "reason": "reconciliation_unavailable",
+    "reason_code": "reconciliation_unavailable",
+    "sourcefile": "conformance/fixtures/negative/NEG-10c-reconciliation-unavailable.json",
+    "payload": {
+      "id": "NEG-10c",
+      "title": "Unknown pre-dispatch reconciliation unavailable",
+      "section_ref": "Section 3.4",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-10c",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-10c",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "FAIL_CLOSED",
+        "http_status": 503,
+        "outcome_class": "availability",
+        "reason_code": "reconciliation_unavailable",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      },
+      "retry_trace": {
+        "dpop_proof_p1_jti": "dpop-p1",
+        "dpop_proof_p2_jti": "dpop-p2",
+        "p1_replay_http_status": 503,
+        "leaf_state_after_step_1": "IN_FLIGHT",
+        "retry_before_exp": true,
+        "leaf_state_after_step_2": "IN_FLIGHT",
+        "max_downstream_dispatches_on_retry": 0,
+        "resume_policy_denial_mutates_state": false
+      }
+    }
+  },
+  {
+    "id": "NEG-10d",
+    "title": "Changed operation fingerprint for action_id",
+    "decision": "DENY",
+    "status": 409,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "action_conflict",
+    "reason_code": "action_conflict",
+    "sourcefile": "conformance/fixtures/negative/NEG-10d-action-conflict.json",
+    "payload": {
+      "id": "NEG-10d",
+      "title": "Changed operation fingerprint for action_id",
+      "section_ref": "Section 3.4",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-10d",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-10d",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 409,
+        "outcome_class": "policy",
+        "reason_code": "action_conflict",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-10e",
+    "title": "Confirmed ABORTED grant requires re-auth",
+    "decision": "DENY",
+    "status": 403,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "reauth_required",
+    "reason_code": "reauth_required",
+    "sourcefile": "conformance/fixtures/negative/NEG-10e-aborted-reauth-required.json",
+    "payload": {
+      "id": "NEG-10e",
+      "title": "Confirmed ABORTED grant requires re-auth",
+      "section_ref": "Section 3.4",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-10e",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-10e",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 403,
+        "outcome_class": "policy",
+        "reason_code": "reauth_required",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      },
+      "jti_state": {
+        "single_use": true,
+        "prior_entries": [
+          {
+            "jti": "grant-leaf-01",
+            "state": "ABORTED"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "NEG-11",
+    "title": "Revoked token in delegation chain",
+    "decision": "DENY",
+    "status": 401,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "revoked",
+    "reason_code": "revoked",
+    "sourcefile": "conformance/fixtures/negative/NEG-11-revoked-chain-token.json",
+    "payload": {
+      "id": "NEG-11",
+      "title": "Revoked token in delegation chain",
+      "section_ref": "Section 3.5",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": [
+          "grant-leaf-01"
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-11",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-11",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 401,
+        "outcome_class": "policy",
+        "reason_code": "revoked",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-12a",
+    "title": "Stale or malformed revocation status list",
+    "decision": "FAIL_CLOSED",
+    "status": 503,
+    "category": "Positive Conformance",
+    "summary": "",
+    "reason": "revocation_stale",
+    "reason_code": "revocation_stale",
+    "sourcefile": "conformance/fixtures/negative/NEG-12a-revocation-stale.json",
+    "payload": {
+      "id": "NEG-12a",
+      "title": "Stale or malformed revocation status list",
+      "section_ref": "Section 3.5",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583699,
+        "refresh_available": false,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-12a",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-12a",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "FAIL_CLOSED",
+        "http_status": 503,
+        "outcome_class": "availability",
+        "reason_code": "revocation_stale",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-12b",
+    "title": "Stale status plus unreachable endpoint",
+    "decision": "FAIL_CLOSED",
+    "status": 503,
+    "category": "Positive Conformance",
+    "summary": "",
+    "reason": "revocation_unreachable",
+    "reason_code": "revocation_unreachable",
+    "sourcefile": "conformance/fixtures/negative/NEG-12b-revocation-unreachable.json",
+    "payload": {
+      "id": "NEG-12b",
+      "title": "Stale status plus unreachable endpoint",
+      "section_ref": "Section 3.5",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583699,
+        "refresh_available": false,
+        "endpoint_reachable": false,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-12b",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-12b",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "FAIL_CLOSED",
+        "http_status": 503,
+        "outcome_class": "availability",
+        "reason_code": "revocation_unreachable",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-13",
+    "title": "Unenforceable aggregate constraint",
+    "decision": "FAIL_CLOSED",
+    "status": 503,
+    "category": "Positive Conformance",
+    "summary": "",
+    "reason": "unenforceable_constraint",
+    "reason_code": "unenforceable_constraint",
+    "sourcefile": "conformance/fixtures/negative/NEG-13-unenforceable-constraint.json",
+    "payload": {
+      "id": "NEG-13",
+      "title": "Unenforceable aggregate constraint",
+      "section_ref": "Section 3.2",
+      "binding": "mcp-http",
+      "offline_mode": true,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-13",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-13",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "FAIL_CLOSED",
+        "http_status": 503,
+        "outcome_class": "could_not_verify",
+        "reason_code": "unenforceable_constraint",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-15",
+    "title": "Empty WIMSE-Delegation-Chain array",
+    "decision": "DENY",
+    "status": 400,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "invalid_delegation_chain",
+    "reason_code": "invalid_delegation_chain",
+    "sourcefile": "conformance/fixtures/negative/NEG-15-empty-chain.json",
+    "payload": {
+      "id": "NEG-15",
+      "title": "Empty WIMSE-Delegation-Chain array",
+      "section_ref": "Section 2.3",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-15",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-15",
+          "WIMSE-Delegation-Chain": "W10"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 400,
+        "outcome_class": "policy",
+        "reason_code": "invalid_delegation_chain",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-16",
+    "title": "Duplicate WIMSE-Delegation-Chain header",
+    "decision": "DENY",
+    "status": 400,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "invalid_delegation_chain",
+    "reason_code": "invalid_delegation_chain",
+    "sourcefile": "conformance/fixtures/negative/NEG-16-duplicate-header.json",
+    "payload": {
+      "id": "NEG-16",
+      "title": "Duplicate WIMSE-Delegation-Chain header",
+      "section_ref": "Section 2.3",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-16",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-16",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 400,
+        "outcome_class": "policy",
+        "reason_code": "invalid_delegation_chain",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-17",
+    "title": "Invalid base64url or duplicate JWS JSON key",
+    "decision": "DENY",
+    "status": 400,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "invalid_delegation_chain",
+    "reason_code": "invalid_delegation_chain",
+    "sourcefile": "conformance/fixtures/negative/NEG-17-bad-encoding-or-dup-key.json",
+    "payload": {
+      "id": "NEG-17",
+      "title": "Invalid base64url or duplicate JWS JSON key",
+      "section_ref": "Section 2.3",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-17",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-17",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 400,
+        "outcome_class": "policy",
+        "reason_code": "invalid_delegation_chain",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-18",
+    "title": "Header exceeds 16,384 byte limit",
+    "decision": "FAIL_CLOSED",
+    "status": 431,
+    "category": "Positive Conformance",
+    "summary": "",
+    "reason": "header_too_large",
+    "reason_code": "header_too_large",
+    "sourcefile": "conformance/fixtures/negative/NEG-18-header-too-large.json",
+    "payload": {
+      "id": "NEG-18",
+      "title": "Header exceeds 16,384 byte limit",
+      "section_ref": "Section 2.3",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-18",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-18",
+          "WIMSE-Delegation-Chain": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "FAIL_CLOSED",
+        "http_status": 431,
+        "outcome_class": "policy",
+        "reason_code": "header_too_large",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-19",
+    "title": "Invalid or unsupported asor-04 detail",
+    "decision": "DENY",
+    "status": 400,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "unsupported_authorization_detail",
+    "reason_code": "unsupported_authorization_detail",
+    "sourcefile": "conformance/fixtures/negative/NEG-19-unsupported-asor-detail.json",
+    "payload": {
+      "id": "NEG-19",
+      "title": "Invalid or unsupported asor-04 detail",
+      "section_ref": "Section 2.2",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-19",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-19",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 400,
+        "outcome_class": "policy",
+        "reason_code": "unsupported_authorization_detail",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-20",
+    "title": "Unsafe path_prefix translation",
+    "decision": "DENY",
+    "status": 403,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "unsafe_constraint_translation",
+    "reason_code": "unsafe_constraint_translation",
+    "sourcefile": "conformance/fixtures/negative/NEG-20-unsafe-path-translation.json",
+    "payload": {
+      "id": "NEG-20",
+      "title": "Unsafe path_prefix translation",
+      "section_ref": "Section 2.2",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-20",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-20",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 403,
+        "outcome_class": "policy",
+        "reason_code": "unsafe_constraint_translation",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-21",
+    "title": "Unknown authorization_details type",
+    "decision": "DENY",
+    "status": 400,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "unsupported_authorization_detail",
+    "reason_code": "unsupported_authorization_detail",
+    "sourcefile": "conformance/fixtures/negative/NEG-21-unknown-detail-type.json",
+    "payload": {
+      "id": "NEG-21",
+      "title": "Unknown authorization_details type",
+      "section_ref": "Section 2.2",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-21",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-21",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 400,
+        "outcome_class": "policy",
+        "reason_code": "unsupported_authorization_detail",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-22a",
+    "title": "Missing required leaf scope",
+    "decision": "DENY",
+    "status": 403,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "action_unauthorized",
+    "reason_code": "action_unauthorized",
+    "sourcefile": "conformance/fixtures/negative/NEG-22a-missing-leaf-scope.json",
+    "payload": {
+      "id": "NEG-22a",
+      "title": "Missing required leaf scope",
+      "section_ref": "Section 3.2.1",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-22a",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-22a",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 403,
+        "outcome_class": "policy",
+        "reason_code": "action_unauthorized",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-22b",
+    "title": "Request path outside path_prefix",
+    "decision": "DENY",
+    "status": 403,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "action_unauthorized",
+    "reason_code": "action_unauthorized",
+    "sourcefile": "conformance/fixtures/negative/NEG-22b-path-outside-prefix.json",
+    "payload": {
+      "id": "NEG-22b",
+      "title": "Request path outside path_prefix",
+      "section_ref": "Section 3.2.1",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-22b",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-22b",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 403,
+        "outcome_class": "policy",
+        "reason_code": "action_unauthorized",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-22c",
+    "title": "Amount exceeds max_amount constraint",
+    "decision": "DENY",
+    "status": 403,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "action_unauthorized",
+    "reason_code": "action_unauthorized",
+    "sourcefile": "conformance/fixtures/negative/NEG-22c-amount-exceeds-max.json",
+    "payload": {
+      "id": "NEG-22c",
+      "title": "Amount exceeds max_amount constraint",
+      "section_ref": "Section 3.2.1",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-22c",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-22c",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 403,
+        "outcome_class": "policy",
+        "reason_code": "action_unauthorized",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "NEG-22d",
+    "title": "Target resource not in allowed_resources",
+    "decision": "DENY",
+    "status": 403,
+    "category": "Negative Conformance",
+    "summary": "",
+    "reason": "action_unauthorized",
+    "reason_code": "action_unauthorized",
+    "sourcefile": "conformance/fixtures/negative/NEG-22d-resource-not-allowed.json",
+    "payload": {
+      "id": "NEG-22d",
+      "title": "Target resource not in allowed_resources",
+      "section_ref": "Section 3.2.1",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-neg-22d",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-neg-22d",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "DENY",
+        "http_status": 403,
+        "outcome_class": "policy",
+        "reason_code": "action_unauthorized",
+        "downstream_invocations": 0,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": false,
+          "expected_assertion_status": "unverified",
+          "unsuppliable_fields": [
+            "receiver_arrival_log"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "POS-01",
+    "title": "Valid single- or multi-hop attenuated chain",
+    "decision": "ALLOW",
+    "status": 200,
+    "category": "Positive Conformance",
+    "summary": "",
+    "reason": "ok",
+    "reason_code": null,
+    "sourcefile": "conformance/fixtures/positive/POS-01-valid-delegation-chain.json",
+    "payload": {
+      "id": "POS-01",
+      "title": "Valid single- or multi-hop attenuated chain",
+      "section_ref": "Section 5.1",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-pos-01",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-pos-01",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "ALLOW",
+        "http_status": 200,
+        "outcome_class": "allow",
+        "reason_code": null,
+        "downstream_invocations": 1,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": true,
+          "expected_assertion_status": "supported",
+          "observation_deadline_unix": 1765584060,
+          "arrival_log_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    }
+  },
+  {
+    "id": "POS-02",
+    "title": "Fresh jti transitions IN_FLIGHT -> COMMITTED once",
+    "decision": "ALLOW",
+    "status": 200,
+    "category": "Positive Conformance",
+    "summary": "",
+    "reason": "ok",
+    "reason_code": null,
+    "sourcefile": "conformance/fixtures/positive/POS-02-single-use-commit.json",
+    "payload": {
+      "id": "POS-02",
+      "title": "Fresh jti transitions IN_FLIGHT -> COMMITTED once",
+      "section_ref": "Section 5.1",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-pos-02",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-pos-02",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "ALLOW",
+        "http_status": 200,
+        "outcome_class": "allow",
+        "reason_code": null,
+        "downstream_invocations": 1,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": true,
+          "expected_assertion_status": "supported",
+          "observation_deadline_unix": 1765584060,
+          "arrival_log_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    }
+  },
+  {
+    "id": "POS-03",
+    "title": "Reconciliation settles action to COMMITTED with cached receipt",
+    "decision": "ALLOW",
+    "status": 200,
+    "category": "Positive Conformance",
+    "summary": "",
+    "reason": "ok",
+    "reason_code": null,
+    "sourcefile": "conformance/fixtures/positive/POS-03-lost-response-recovery.json",
+    "payload": {
+      "id": "POS-03",
+      "title": "Reconciliation settles action to COMMITTED with cached receipt",
+      "section_ref": "Section 5.1",
+      "binding": "a2a-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-pos-03",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-pos-03",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "ALLOW",
+        "http_status": 200,
+        "outcome_class": "allow",
+        "reason_code": null,
+        "downstream_invocations": 1,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": true,
+          "expected_assertion_status": "supported",
+          "observation_deadline_unix": 1765584060,
+          "arrival_log_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    }
+  },
+  {
+    "id": "POS-04",
+    "title": "Status age strictly within [0, max_status_age)",
+    "decision": "ALLOW",
+    "status": 200,
+    "category": "Positive Conformance",
+    "summary": "",
+    "reason": "ok",
+    "reason_code": null,
+    "sourcefile": "conformance/fixtures/positive/POS-04-fresh-status-window.json",
+    "payload": {
+      "id": "POS-04",
+      "title": "Status age strictly within [0, max_status_age)",
+      "section_ref": "Section 5.1",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-pos-04",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-pos-04",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "ALLOW",
+        "http_status": 200,
+        "outcome_class": "allow",
+        "reason_code": null,
+        "downstream_invocations": 1,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": true,
+          "expected_assertion_status": "supported",
+          "observation_deadline_unix": 1765584060,
+          "arrival_log_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    }
+  },
+  {
+    "id": "POS-05",
+    "title": "Timestamp within tolerated clock skew window",
+    "decision": "ALLOW",
+    "status": 200,
+    "category": "Positive Conformance",
+    "summary": "",
+    "reason": "ok",
+    "reason_code": null,
+    "sourcefile": "conformance/fixtures/positive/POS-05-clock-skew-boundary.json",
+    "payload": {
+      "id": "POS-05",
+      "title": "Timestamp within tolerated clock skew window",
+      "section_ref": "Section 5.1",
+      "binding": "mcp-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-pos-05",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-pos-05",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "ALLOW",
+        "http_status": 200,
+        "outcome_class": "allow",
+        "reason_code": null,
+        "downstream_invocations": 1,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": true,
+          "expected_assertion_status": "supported",
+          "observation_deadline_unix": 1765584060,
+          "arrival_log_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    }
+  },
+  {
+    "id": "POS-06",
+    "title": "Request satisfies leaf scopes, path_prefix, amount, and resource",
+    "decision": "ALLOW",
+    "status": 200,
+    "category": "Positive Conformance",
+    "summary": "",
+    "reason": "ok",
+    "reason_code": null,
+    "sourcefile": "conformance/fixtures/positive/POS-06-leaf-action-authorized.json",
+    "payload": {
+      "id": "POS-06",
+      "title": "Request satisfies leaf scopes, path_prefix, amount, and resource",
+      "section_ref": "Section 5.1",
+      "binding": "generic-http",
+      "offline_mode": false,
+      "now_unix": 1765584000,
+      "trust_anchors": {
+        "target_audience": "https://mcp.example.org/tools/invoke",
+        "max_status_age_secs": 300,
+        "clock_skew_secs": 30,
+        "tda_jwks": {
+          "keys": [
+            {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+              "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+              "kid": "tda-es256-test-01",
+              "alg": "ES256",
+              "iss": "https://tda.example.org",
+              "allowed_algs": [
+                "ES256"
+              ],
+              "max_depth_ceiling": 3
+            }
+          ]
+        }
+      },
+      "status_list": {
+        "resolved_at_unix": 1765583970,
+        "refresh_available": true,
+        "endpoint_reachable": true,
+        "revoked_jtis": []
+      },
+      "request": {
+        "method": "POST",
+        "uri": "https://mcp.example.org/tools/invoke",
+        "action_id": "act-pos-06",
+        "headers": {
+          "DPoP": "dpop-proof-placeholder",
+          "Authorization": "DPoP leaf-token-placeholder",
+          "Idempotency-Key": "req-pos-06",
+          "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+        }
+      },
+      "grant_chain": [
+        {
+          "token": "eyJ0ZXN0.grant-leaf-01.sig",
+          "decoded_claims": {
+            "iss": "https://tda.example.org",
+            "sub": "did:example:agent-leaf-01",
+            "aud": "https://mcp.example.org/tools/invoke",
+            "jti": "grant-leaf-01",
+            "iat": 1765583940,
+            "exp": 1765584300,
+            "del_depth": 1,
+            "max_depth": 3,
+            "allow_redelegation": false,
+            "scope": "tools:invoke",
+            "cnf": {
+              "jkt": "jkt-es256-test-01"
+            },
+            "nbf": 1765583940,
+            "parent_hash": "sha256-parent-root-01"
+          }
+        }
+      ],
+      "expected": {
+        "decision": "ALLOW",
+        "http_status": 200,
+        "outcome_class": "allow",
+        "reason_code": null,
+        "downstream_invocations": 1,
+        "receiver_observation": {
+          "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+          "coverage_complete": true,
+          "expected_assertion_status": "supported",
+          "observation_deadline_unix": 1765584060,
+          "arrival_log_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    }
+  }
+]
