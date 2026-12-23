@@ -1529,3 +1529,130 @@ fn dynamic_interop_bundle_loader_parses_38_vectors_and_looks_up_by_id() {
     assert_eq!(bundle_reason_code("chain_integrity_violation"), "invalid_parent_hash");
     assert_eq!(bundle_reason_code("grant_aborted"), "reauth_required");
 }
+
+#[test]
+fn citadel_policy_map_parses_cleanly_has_no_duplicate_keys_and_matches_bundle_ids() {
+    let policy_path = conformance::default_policy_map_path();
+    assert!(
+        policy_path.exists(),
+        "policy map file must exist at {}",
+        policy_path.display()
+    );
+
+    let policy_map = conformance::load_policy_map()
+        .expect("overlays/citadel-policy-map.json must parse cleanly with no duplicate keys");
+    let bundle = conformance::load_interop_bundle_vectors()
+        .expect("bundles/vectors.json must load cleanly");
+
+    // Verify duplicate JSON object keys are rejected by the parser at any nesting level.
+    let dup_reason_json = r#"{
+        "schema_version": "1.0",
+        "bundle_ref": "conformance/wimse-delegation-interop-01/bundles/vectors.json",
+        "reason_code_map": { "audience_mismatch": "invalid_audience", "audience_mismatch": "invalid_dpop" },
+        "id_splits": [],
+        "deferred_overrides": {}
+    }"#;
+    let dup_err = conformance::parse_policy_map_json(dup_reason_json)
+        .expect_err("duplicate key in reason_code_map must be rejected");
+    assert!(
+        dup_err.contains("duplicate JSON object key 'audience_mismatch'"),
+        "unexpected duplicate-key error message: {}",
+        dup_err
+    );
+
+    // Every deferred_overrides entry must reference a valid ID in bundles/vectors.json,
+    // declare status="deferred", and match the bundle's expected outcome.
+    for required_id in ["NEG-03", "NEG-04", "NEG-10b", "NEG-10c"] {
+        assert!(
+            policy_map.deferred_overrides.contains_key(required_id),
+            "required deferred override '{}' missing from citadel-policy-map.json",
+            required_id
+        );
+    }
+    for (id, ovr) in &policy_map.deferred_overrides {
+        let bv = bundle.get(id).unwrap_or_else(|| {
+            panic!(
+                "deferred_overrides entry '{}' does not exist in bundles/vectors.json",
+                id
+            )
+        });
+        assert_eq!(
+            ovr.status, "deferred",
+            "[{}] deferred override status must be 'deferred'",
+            id
+        );
+        assert!(
+            !ovr.reason.trim().is_empty(),
+            "[{}] deferred override reason must be non-empty",
+            id
+        );
+        assert_eq!(ovr.bundle_expected.decision, bv.payload.expected.decision);
+        assert_eq!(ovr.bundle_expected.http_status, bv.payload.expected.http_status);
+        assert_eq!(
+            ovr.bundle_expected.outcome_class,
+            bv.payload.expected.outcome_class
+        );
+        assert_eq!(ovr.bundle_expected.reason_code, bv.payload.expected.reason_code);
+        if let Some(ref sem_id) = ovr.semantic_bundle_id {
+            assert!(
+                bundle.get(sem_id).is_some(),
+                "[{}] semantic_bundle_id '{}' does not exist in bundles/vectors.json",
+                id,
+                sem_id
+            );
+        }
+    }
+
+    // Every canonical target in reason_code_map must exist in bundles/vectors.json and match bundle_reason_code().
+    let canonical_bundle_reasons: BTreeSet<&str> = bundle
+        .vectors()
+        .iter()
+        .filter_map(|v| v.reason_code.as_deref())
+        .collect();
+    assert!(!policy_map.reason_code_map.is_empty());
+    for (granular, canonical) in &policy_map.reason_code_map {
+        assert!(
+            canonical_bundle_reasons.contains(canonical.as_str()),
+            "reason_code_map target '{}' (from '{}') is not a canonical reason_code in bundles/vectors.json",
+            canonical,
+            granular
+        );
+        assert_eq!(
+            bundle_reason_code(granular),
+            canonical.as_str(),
+            "bundle_reason_code('{}') must reflect citadel-policy-map.json",
+            granular
+        );
+    }
+    assert_eq!(
+        bundle_reason_code("unmapped_passthrough_code"),
+        "unmapped_passthrough_code"
+    );
+
+    // Every bundle ID referenced in id_splits and bundle_only_ids must exist in bundles/vectors.json.
+    for split in &policy_map.id_splits {
+        for bid in &split.bundle_ids {
+            assert!(
+                bundle.get(bid).is_some(),
+                "[split {}] bundle_id '{}' does not exist in bundles/vectors.json",
+                split.id,
+                bid
+            );
+        }
+        for pair in &split.parity_pairs {
+            assert!(
+                bundle.get(&pair.bundle_id).is_some(),
+                "[split {}] parity pair bundle_id '{}' does not exist in bundles/vectors.json",
+                split.id,
+                pair.bundle_id
+            );
+        }
+    }
+    for bid in &policy_map.bundle_only_ids {
+        assert!(
+            bundle.get(bid).is_some(),
+            "bundle_only_ids entry '{}' does not exist in bundles/vectors.json",
+            bid
+        );
+    }
+}
