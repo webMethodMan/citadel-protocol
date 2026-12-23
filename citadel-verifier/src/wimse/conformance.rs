@@ -9,6 +9,10 @@
 //!
 //! ## Interop Bundle Reconciliation Matrix (`bundles/vectors.json`, 38 vectors <-> 22 seed fixtures)
 //!
+//! Reason-code normalization, intentional ID splits, and deferred Citadel policy overrides are
+//! externalized in `conformance/wimse-delegation-interop-01/overlays/citadel-policy-map.json`
+//! and loaded dynamically via [`load_policy_map`].
+//!
 //! ### Shared IDs (16 present in both sets)
 //! - `POS-01` .. `POS-04`: `ALLOW / 200 / allow / reason_code=None` (exact parity; `POS-04`
 //!   verifies inclusive `[0, max_status_age_secs]` at 299 s and 300 s).
@@ -62,6 +66,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use ring::rand::SystemRandom;
 use ring::signature::{EcdsaKeyPair, KeyPair, ECDSA_P256_SHA256_FIXED_SIGNING};
@@ -92,6 +97,10 @@ pub const TARGET_URI: &str = "https://payments.tenant-a.example/v1/transfers";
 /// Canonical 38-vector interop bundle path relative to the workspace root.
 pub const INTEROP_BUNDLE_RELATIVE_PATH: &str =
     "conformance/wimse-delegation-interop-01/bundles/vectors.json";
+
+/// Citadel WIMSE policy overlay config path relative to the workspace root.
+pub const POLICY_MAP_RELATIVE_PATH: &str =
+    "conformance/wimse-delegation-interop-01/overlays/citadel-policy-map.json";
 
 // -----------------------------------------------------------------------------
 // Dynamic Interop Bundle Loader (`bundles/vectors.json`, 38 vectors)
@@ -236,6 +245,247 @@ pub fn load_interop_bundle_from(path: &Path) -> Result<InteropBundle, String> {
 pub fn load_interop_bundle_vectors() -> Result<InteropBundle, String> {
     let path = default_interop_bundle_path();
     load_interop_bundle_from(&path)
+}
+
+// -----------------------------------------------------------------------------
+// Dynamic Citadel Policy Map Loader (`overlays/citadel-policy-map.json`)
+// -----------------------------------------------------------------------------
+
+/// Expected outcome tuple declared inside a [`DeferredOverride`] entry.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PolicyOutcomeExpectation {
+    pub decision: String,
+    pub http_status: u16,
+    pub outcome_class: String,
+    #[serde(default)]
+    pub reason_code: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub normalized_reason_code: Option<String>,
+}
+
+/// Explicit declaration of a deferred deviation between Citadel and `bundles/vectors.json`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DeferredOverride {
+    pub bundle_expected: PolicyOutcomeExpectation,
+    pub citadel_expected: PolicyOutcomeExpectation,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub semantic_bundle_id: Option<String>,
+    pub reason: String,
+    pub status: String,
+}
+
+/// Pair of `(citadel_id, bundle_id)` asserted for 4-way normalized parity within an [`IdSplitMapping`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct IdSplitParityPair {
+    pub citadel_id: String,
+    pub bundle_id: String,
+}
+
+/// Explicit mapping documenting an intentional vector ID split between Citadel fixtures and the bundle.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct IdSplitMapping {
+    pub id: String,
+    pub citadel_ids: Vec<String>,
+    pub bundle_ids: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub parity_pairs: Vec<IdSplitParityPair>,
+    pub notes: String,
+}
+
+/// Externalized Citadel WIMSE policy overlay loaded from
+/// `conformance/wimse-delegation-interop-01/overlays/citadel-policy-map.json`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CitadelPolicyMap {
+    pub schema_version: String,
+    pub bundle_ref: String,
+    pub reason_code_map: BTreeMap<String, String>,
+    pub id_splits: Vec<IdSplitMapping>,
+    pub deferred_overrides: BTreeMap<String, DeferredOverride>,
+    #[serde(default)]
+    pub bundle_only_ids: Vec<String>,
+}
+
+impl CitadelPolicyMap {
+    /// Normalizes a granular Citadel verifier `reason_code` to the canonical bundle vocabulary.
+    /// Returns `reason_code` unchanged if no override mapping is configured.
+    pub fn normalize_reason_code<'a>(&'a self, reason_code: &'a str) -> &'a str {
+        self.reason_code_map
+            .get(reason_code)
+            .map(String::as_str)
+            .unwrap_or(reason_code)
+    }
+
+    /// Returns the union of all bundle-only vector IDs accounted for across `id_splits` and
+    /// `bundle_only_ids`.
+    pub fn all_bundle_only_ids(&self) -> BTreeSet<&str> {
+        let mut out = BTreeSet::new();
+        for split in &self.id_splits {
+            for bid in &split.bundle_ids {
+                out.insert(bid.as_str());
+            }
+        }
+        for bid in &self.bundle_only_ids {
+            out.insert(bid.as_str());
+        }
+        out
+    }
+}
+
+struct RejectDuplicateKeys;
+
+impl<'de> serde::de::DeserializeSeed<'de> for RejectDuplicateKeys {
+    type Value = ();
+
+    fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_any(RejectDuplicateKeysVisitor)
+    }
+}
+
+struct RejectDuplicateKeysVisitor;
+
+impl<'de> serde::de::Visitor<'de> for RejectDuplicateKeysVisitor {
+    type Value = ();
+
+    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("valid JSON without duplicate object keys")
+    }
+
+    fn visit_bool<E>(self, _: bool) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_i64<E>(self, _: i64) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_u64<E>(self, _: u64) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_f64<E>(self, _: f64) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_str<E>(self, _: &str) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_unit<E>(self) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<(), A::Error>
+    where
+        A: serde::de::SeqAccess<'de>,
+    {
+        while seq.next_element_seed(RejectDuplicateKeys)?.is_some() {}
+        Ok(())
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<(), A::Error>
+    where
+        A: serde::de::MapAccess<'de>,
+    {
+        let mut seen = BTreeSet::new();
+        while let Some(key) = map.next_key::<String>()? {
+            if !seen.insert(key.clone()) {
+                return Err(serde::de::Error::custom(format!(
+                    "duplicate JSON object key '{}'",
+                    key
+                )));
+            }
+            map.next_value_seed(RejectDuplicateKeys)?;
+        }
+        Ok(())
+    }
+}
+
+/// Resolves the canonical path to `conformance/wimse-delegation-interop-01/overlays/citadel-policy-map.json`
+/// starting from `CARGO_MANIFEST_DIR` and walking up to the workspace root.
+pub fn default_policy_map_path() -> PathBuf {
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let workspace_candidate = manifest_dir
+        .parent()
+        .map(|p| p.join(POLICY_MAP_RELATIVE_PATH));
+    if let Some(path) = workspace_candidate {
+        if path.exists() {
+            return path;
+        }
+    }
+    manifest_dir.join(POLICY_MAP_RELATIVE_PATH)
+}
+
+/// Parses and validates a Citadel policy map JSON string, rejecting any duplicate JSON object keys
+/// as well as duplicate split or bundle-only identifiers.
+pub fn parse_policy_map_json(raw: &str) -> Result<CitadelPolicyMap, String> {
+    let mut de = serde_json::Deserializer::from_str(raw);
+    serde::de::DeserializeSeed::deserialize(RejectDuplicateKeys, &mut de)
+        .map_err(|e| format!("invalid policy map JSON: {}", e))?;
+    de.end()
+        .map_err(|e| format!("trailing characters in policy map JSON: {}", e))?;
+
+    let policy_map: CitadelPolicyMap = serde_json::from_str(raw)
+        .map_err(|e| format!("failed to deserialize policy map JSON: {}", e))?;
+
+    let mut seen_splits = BTreeSet::new();
+    for split in &policy_map.id_splits {
+        if !seen_splits.insert(split.id.as_str()) {
+            return Err(format!(
+                "duplicate id_splits entry '{}'",
+                split.id
+            ));
+        }
+    }
+
+    let mut seen_bundle_only = BTreeSet::new();
+    for bid in &policy_map.bundle_only_ids {
+        if !seen_bundle_only.insert(bid.as_str()) {
+            return Err(format!("duplicate bundle_only_ids entry '{}'", bid));
+        }
+    }
+
+    Ok(policy_map)
+}
+
+/// Loads and validates a Citadel policy map JSON file from an explicit path.
+pub fn load_policy_map_from(path: &Path) -> Result<CitadelPolicyMap, String> {
+    let raw = fs::read_to_string(path)
+        .map_err(|e| format!("failed to read policy map {}: {}", path.display(), e))?;
+    parse_policy_map_json(&raw)
+        .map_err(|e| format!("failed to parse policy map {}: {}", path.display(), e))
+}
+
+/// Dynamically loads the Citadel policy overlay config from
+/// `conformance/wimse-delegation-interop-01/overlays/citadel-policy-map.json` relative to the
+/// workspace root.
+pub fn load_policy_map() -> Result<CitadelPolicyMap, String> {
+    let path = default_policy_map_path();
+    load_policy_map_from(&path)
+}
+
+static DEFAULT_POLICY_MAP: OnceLock<CitadelPolicyMap> = OnceLock::new();
+
+pub(crate) fn cached_policy_map() -> &'static CitadelPolicyMap {
+    DEFAULT_POLICY_MAP.get_or_init(|| {
+        let path = default_policy_map_path();
+        if path.exists() {
+            load_policy_map_from(&path).unwrap_or_else(|e| {
+                panic!(
+                    "failed to load WIMSE policy map {}: {}",
+                    path.display(),
+                    e
+                )
+            })
+        } else {
+            parse_policy_map_json(include_str!(
+                "../../../conformance/wimse-delegation-interop-01/overlays/citadel-policy-map.json"
+            ))
+            .expect("embedded citadel-policy-map.json must parse cleanly")
+        }
+    })
 }
 
 // -----------------------------------------------------------------------------

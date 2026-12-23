@@ -17,9 +17,9 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use citadel_verifier::wimse::conformance::{
-    load_interop_bundle_vectors, ConformanceFixture, DeterministicEs256Keys, EmiliaStopCasesFile,
-    FixtureExpected, FixtureRequest, ACTOR_EXECUTOR, ACTOR_ORCHESTRATOR, FIXTURE_NOW_UNIX,
-    ROOT_CLIENT_ID, ROOT_SUB, TARGET_URI, TDA_ISSUER, TENANT_ID, TRUST_DOMAIN,
+    load_interop_bundle_vectors, load_policy_map, ConformanceFixture, DeterministicEs256Keys,
+    EmiliaStopCasesFile, FixtureExpected, FixtureRequest, ACTOR_EXECUTOR, ACTOR_ORCHESTRATOR,
+    FIXTURE_NOW_UNIX, ROOT_CLIENT_ID, ROOT_SUB, TARGET_URI, TDA_ISSUER, TENANT_ID, TRUST_DOMAIN,
 };
 use citadel_verifier::wimse::{
     bundle_reason_code, compute_ath, encode_parent_hash, parse_compact_jws,
@@ -2131,6 +2131,8 @@ async fn execute_emilia_stop_cases_fixtures() {
 fn verify_interop_bundle_parity_on_shared_vectors() {
     let bundle = load_interop_bundle_vectors()
         .expect("conformance/wimse-delegation-interop-01/bundles/vectors.json must load");
+    let policy_map = load_policy_map()
+        .expect("conformance/wimse-delegation-interop-01/overlays/citadel-policy-map.json must load");
     assert_eq!(
         bundle.len(),
         38,
@@ -2197,171 +2199,202 @@ fn verify_interop_bundle_parity_on_shared_vectors() {
         "shared vector ID intersection changed unexpectedly"
     );
 
-    // Assert parity on EVERY shared vector ID.
+    // Assert parity on EVERY shared vector ID, driven exclusively by `citadel-policy-map.json`.
+    let mut matched_overrides: BTreeSet<&str> = BTreeSet::new();
     for id in &shared_ids {
         let bv = bundle.get(id).expect("bundle vector");
         let fx = fixtures_by_id.get(*id).expect("seed fixture");
         let be = &bv.payload.expected;
         let fe = &fx.expected;
 
-        match *id {
-            // Exact 4-way parity (decision, http_status, outcome_class, reason_code).
-            "POS-01" | "POS-02" | "POS-03" | "POS-04" | "NEG-01" | "NEG-10a" | "NEG-13" => {
-                assert_eq!(fe.decision, be.decision, "[{}] decision mismatch", id);
-                assert_eq!(fe.http_status, be.http_status, "[{}] status mismatch", id);
-                assert_eq!(
-                    fe.outcome_class, be.outcome_class,
-                    "[{}] outcome_class mismatch",
-                    id
-                );
-                assert_eq!(
-                    fe.reason_code, be.reason_code,
-                    "[{}] reason_code mismatch",
-                    id
-                );
-                if *id == "NEG-01" {
-                    assert_eq!(
-                        fe.problem_type.as_deref(),
-                        Some(ERR_SCOPE_WIDENED),
-                        "[NEG-01] problem_type must use urn:ietf:params:wimse:error:scope-widened"
-                    );
-                }
-            }
+        if let Some(ovr) = policy_map.deferred_overrides.get(*id) {
+            matched_overrides.insert(*id);
+            assert_eq!(
+                ovr.status, "deferred",
+                "[{}] override status must be 'deferred'",
+                id
+            );
+            assert!(
+                !ovr.reason.trim().is_empty(),
+                "[{}] deferred override must document a non-empty reason",
+                id
+            );
 
-            // Decision, status, and outcome_class match; granular verifier reason_code maps
-            // cleanly to the bundle's canonical reason_code via `bundle_reason_code`.
-            "NEG-05" | "NEG-06" | "NEG-07" | "NEG-08" => {
-                assert_eq!(fe.decision, be.decision, "[{}] decision mismatch", id);
-                assert_eq!(fe.http_status, be.http_status, "[{}] status mismatch", id);
-                assert_eq!(
-                    fe.outcome_class, be.outcome_class,
-                    "[{}] outcome_class mismatch",
-                    id
-                );
-                let normalized = fe.reason_code.as_deref().map(bundle_reason_code);
+            // Verify the declared bundle expectation matches bundles/vectors.json.
+            assert_eq!(
+                be.decision, ovr.bundle_expected.decision,
+                "[{}] bundle decision drifted from policy map",
+                id
+            );
+            assert_eq!(
+                be.http_status, ovr.bundle_expected.http_status,
+                "[{}] bundle http_status drifted from policy map",
+                id
+            );
+            assert_eq!(
+                be.outcome_class, ovr.bundle_expected.outcome_class,
+                "[{}] bundle outcome_class drifted from policy map",
+                id
+            );
+            assert_eq!(
+                be.reason_code, ovr.bundle_expected.reason_code,
+                "[{}] bundle reason_code drifted from policy map",
+                id
+            );
+
+            // Verify the declared Citadel expectation matches the seed fixture.
+            assert_eq!(
+                fe.decision, ovr.citadel_expected.decision,
+                "[{}] fixture decision drifted from policy map",
+                id
+            );
+            assert_eq!(
+                fe.http_status, ovr.citadel_expected.http_status,
+                "[{}] fixture http_status drifted from policy map",
+                id
+            );
+            assert_eq!(
+                fe.outcome_class, ovr.citadel_expected.outcome_class,
+                "[{}] fixture outcome_class drifted from policy map",
+                id
+            );
+            assert_eq!(
+                fe.reason_code, ovr.citadel_expected.reason_code,
+                "[{}] fixture reason_code drifted from policy map",
+                id
+            );
+
+            let normalized = fe.reason_code.as_deref().map(bundle_reason_code);
+            if let Some(ref exp_norm) = ovr.citadel_expected.normalized_reason_code {
                 assert_eq!(
                     normalized,
-                    be.reason_code.as_deref(),
-                    "[{}] normalized reason_code mismatch (fixture={:?}, bundle={:?})",
+                    Some(exp_norm.as_str()),
+                    "[{}] normalized reason_code mismatch (fixture={:?})",
                     id,
-                    fe.reason_code,
-                    be.reason_code
+                    fe.reason_code
                 );
             }
-
-            // NEG-02: decision/status/outcome_class match (DENY / 403 / policy); scenario numbering
-            // permutation documented in conformance.rs (bundle=invalid_parent_hash, fixture=depth_exceeded).
-            "NEG-02" => {
-                assert_eq!(fe.decision, be.decision, "[NEG-02] decision mismatch");
-                assert_eq!(fe.http_status, be.http_status, "[NEG-02] status mismatch");
+            if let Some(ref sem_id) = ovr.semantic_bundle_id {
+                let sem_vec = bundle
+                    .get(sem_id)
+                    .unwrap_or_else(|| panic!("[{}] unknown semantic_bundle_id '{}'", id, sem_id));
                 assert_eq!(
-                    fe.outcome_class, be.outcome_class,
-                    "[NEG-02] outcome_class mismatch"
+                    normalized,
+                    sem_vec.reason_code.as_deref(),
+                    "[{}] normalized reason_code must match semantic bundle vector '{}'",
+                    id,
+                    sem_id
                 );
-                assert_eq!(fe.reason_code.as_deref(), Some("depth_exceeded"));
-                assert_eq!(be.reason_code.as_deref(), Some("invalid_parent_hash"));
             }
-
-            // NEG-10b: decision (HOLD_AMBIGUOUS), status (409), and reason_code (operation_in_flight)
-            // match; documented outcome_class delta (bundle=availability vs fixture=policy).
-            "NEG-10b" => {
-                assert_eq!(fe.decision, be.decision, "[NEG-10b] decision mismatch");
-                assert_eq!(fe.http_status, be.http_status, "[NEG-10b] status mismatch");
-                assert_eq!(fe.reason_code, be.reason_code, "[NEG-10b] reason_code mismatch");
-                assert_eq!(fe.outcome_class, "policy");
-                assert_eq!(be.outcome_class, "availability");
-            }
-
-            // Documented status/decision conflicts tracked explicitly until spec-level resolution:
-            // - NEG-03: bundle is depth_exceeded (403); fixture is broken parent_hash (401 -> bundle NEG-02).
-            "NEG-03" => {
-                assert_eq!(fe.decision, be.decision, "[NEG-03] decision mismatch");
-                assert_eq!(fe.outcome_class, be.outcome_class);
-                assert_eq!(fe.http_status, 401);
-                assert_eq!(be.http_status, 403);
-                assert_eq!(
-                    fe.reason_code.as_deref().map(bundle_reason_code),
-                    Some("invalid_parent_hash")
-                );
-                assert_eq!(be.reason_code.as_deref(), Some("depth_exceeded"));
-            }
-            // - NEG-04: bundle is redelegation_disallowed (403); fixture is DT_0.sub continuity (401).
-            "NEG-04" => {
-                assert_eq!(fe.decision, be.decision, "[NEG-04] decision mismatch");
-                assert_eq!(fe.outcome_class, be.outcome_class);
-                assert_eq!(fe.http_status, 401);
-                assert_eq!(be.http_status, 403);
-                assert_eq!(fe.reason_code.as_deref(), Some("subject_continuity_violation"));
-                assert_eq!(be.reason_code.as_deref(), Some("redelegation_disallowed"));
-            }
-            // - NEG-10c: bundle is reconciliation_unavailable (FAIL_CLOSED / 503); fixture is
-            //   confirmed ABORTED reuse (DENY / 403, matching bundle NEG-10e reauth_required).
-            "NEG-10c" => {
-                assert_eq!(fe.decision, "DENY");
-                assert_eq!(fe.http_status, 403);
-                assert_eq!(fe.outcome_class, "policy");
-                assert_eq!(
-                    fe.reason_code.as_deref().map(bundle_reason_code),
-                    bundle
-                        .get("NEG-10e")
-                        .and_then(|v| v.reason_code.as_deref()),
-                    "[NEG-10c] fixture maps semantically to bundle NEG-10e (reauth_required)"
-                );
-                assert_eq!(be.decision, "FAIL_CLOSED");
-                assert_eq!(be.http_status, 503);
-                assert_eq!(be.outcome_class, "availability");
-                assert_eq!(be.reason_code.as_deref(), Some("reconciliation_unavailable"));
-            }
-
-            other => panic!("unhandled shared vector ID '{}'", other),
+        } else {
+            // Non-overridden shared vectors MUST maintain full 4-way normalized parity.
+            assert_eq!(fe.decision, be.decision, "[{}] decision mismatch", id);
+            assert_eq!(fe.http_status, be.http_status, "[{}] status mismatch", id);
+            assert_eq!(
+                fe.outcome_class, be.outcome_class,
+                "[{}] outcome_class mismatch",
+                id
+            );
+            let normalized = fe.reason_code.as_deref().map(bundle_reason_code);
+            assert_eq!(
+                normalized,
+                be.reason_code.as_deref(),
+                "[{}] normalized reason_code mismatch (fixture={:?}, bundle={:?})",
+                id,
+                fe.reason_code,
+                be.reason_code
+            );
         }
     }
 
-    // Assert intentional split parity against dynamically loaded bundle vectors.
-    let neg09_fx = &fixtures_by_id["NEG-09"].expected;
-    let neg09a_b = &bundle.get("NEG-09a").expect("NEG-09a").payload.expected;
-    assert_eq!(neg09_fx.decision, neg09a_b.decision);
-    assert_eq!(neg09_fx.http_status, neg09a_b.http_status);
-    assert_eq!(neg09_fx.outcome_class, neg09a_b.outcome_class);
-    assert_eq!(neg09_fx.reason_code, neg09a_b.reason_code);
+    // Every deferred override declared in config must correspond to an active shared vector.
+    let configured_overrides: BTreeSet<&str> = policy_map
+        .deferred_overrides
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(
+        matched_overrides, configured_overrides,
+        "deferred_overrides contains entries not exercised by shared vectors"
+    );
 
-    let neg11_b = &bundle.get("NEG-11").expect("NEG-11").payload.expected;
-    for split_id in ["NEG-11a", "NEG-11b"] {
-        let fx = &fixtures_by_id[split_id].expected;
-        assert_eq!(fx.decision, neg11_b.decision, "[{}] vs NEG-11 decision", split_id);
-        assert_eq!(fx.http_status, neg11_b.http_status, "[{}] vs NEG-11 status", split_id);
-        assert_eq!(
-            fx.outcome_class, neg11_b.outcome_class,
-            "[{}] vs NEG-11 outcome_class",
-            split_id
-        );
-        assert_eq!(fx.reason_code, neg11_b.reason_code, "[{}] vs NEG-11 reason_code", split_id);
+    assert_eq!(
+        fixtures_by_id["NEG-01"].expected.problem_type.as_deref(),
+        Some(ERR_SCOPE_WIDENED),
+        "[NEG-01] problem_type must use urn:ietf:params:wimse:error:scope-widened"
+    );
+
+    // Assert intentional split parity driven by `policy_map.id_splits`.
+    for split in &policy_map.id_splits {
+        for bid in &split.bundle_ids {
+            assert!(
+                bundle.get(bid).is_some(),
+                "[split {}] bundle_id '{}' does not exist in bundles/vectors.json",
+                split.id,
+                bid
+            );
+        }
+        for cid in &split.citadel_ids {
+            assert!(
+                fixtures_by_id.contains_key(cid),
+                "[split {}] citadel_id '{}' does not exist in seed fixtures",
+                split.id,
+                cid
+            );
+        }
+        for pair in &split.parity_pairs {
+            let fx = &fixtures_by_id
+                .get(&pair.citadel_id)
+                .unwrap_or_else(|| {
+                    panic!(
+                        "[split {}] missing citadel fixture '{}'",
+                        split.id, pair.citadel_id
+                    )
+                })
+                .expected;
+            let be = &bundle
+                .get(&pair.bundle_id)
+                .unwrap_or_else(|| {
+                    panic!(
+                        "[split {}] missing bundle vector '{}'",
+                        split.id, pair.bundle_id
+                    )
+                })
+                .payload
+                .expected;
+            assert_eq!(
+                fx.decision, be.decision,
+                "[{} vs {}] decision mismatch",
+                pair.citadel_id, pair.bundle_id
+            );
+            assert_eq!(
+                fx.http_status, be.http_status,
+                "[{} vs {}] status mismatch",
+                pair.citadel_id, pair.bundle_id
+            );
+            assert_eq!(
+                fx.outcome_class, be.outcome_class,
+                "[{} vs {}] outcome_class mismatch",
+                pair.citadel_id, pair.bundle_id
+            );
+            assert_eq!(
+                fx.reason_code.as_deref().map(bundle_reason_code),
+                be.reason_code.as_deref(),
+                "[{} vs {}] normalized reason_code mismatch",
+                pair.citadel_id,
+                pair.bundle_id
+            );
+        }
     }
 
-    let neg12_fx = &fixtures_by_id["NEG-12"].expected;
-    let neg12a_b = &bundle.get("NEG-12a").expect("NEG-12a").payload.expected;
-    assert_eq!(neg12_fx.decision, neg12a_b.decision);
-    assert_eq!(neg12_fx.http_status, neg12a_b.http_status);
-    assert_eq!(neg12_fx.outcome_class, neg12a_b.outcome_class);
-    assert_eq!(neg12_fx.reason_code, neg12a_b.reason_code);
-
-    // Ensure every bundle-only vector ID is explicitly accounted for in the reconciliation inventory.
+    // Ensure every bundle-only vector ID is explicitly accounted for in `citadel-policy-map.json`.
     let bundle_only: BTreeSet<&str> = bundle
         .ids()
         .filter(|id| !fixtures_by_id.contains_key(*id))
         .collect();
-    let expected_bundle_only: BTreeSet<&str> = [
-        // Intentional splits & sub-cases
-        "NEG-09a", "NEG-09b", "NEG-09c", "NEG-09d", "NEG-10d", "NEG-10e", "NEG-11", "NEG-12a",
-        "NEG-12b",
-        // Bundle-only HTTP framing, ASOR-04 details, leaf action, and skew/action positives
-        "NEG-15", "NEG-16", "NEG-17", "NEG-18", "NEG-19", "NEG-20", "NEG-21", "NEG-22a",
-        "NEG-22b", "NEG-22c", "NEG-22d", "POS-05", "POS-06",
-    ]
-    .into_iter()
-    .collect();
+    let expected_bundle_only = policy_map.all_bundle_only_ids();
     assert_eq!(
         bundle_only, expected_bundle_only,
-        "bundle-only vector ID set drifted; update the reconciliation matrix"
+        "bundle-only vector ID set drifted; update overlays/citadel-policy-map.json"
     );
 }

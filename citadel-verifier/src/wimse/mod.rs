@@ -1139,40 +1139,14 @@ fn audience_contains_target(aud_list: &[String], normalized_target_uri: &str) ->
 /// Maps Citadel's granular `VerificationError::reason_code` strings to the canonical
 /// reason code taxonomy used by `conformance/wimse-delegation-interop-01/bundles/vectors.json`.
 ///
-/// Granular verifier codes (such as `dpop_jkt_mismatch`, `dpop_private_jwk`, `audience_mismatch`,
-/// and `untrusted_issuer`) remain preserved on [`VerificationError::reason_code`] for diagnostics
-/// and existing unit tests, while this helper normalizes them to the interop bundle vocabulary.
+/// Normalization entries are loaded dynamically from
+/// `conformance/wimse-delegation-interop-01/overlays/citadel-policy-map.json` via
+/// [`conformance::load_policy_map`]. Granular verifier codes (such as `dpop_jkt_mismatch`,
+/// `dpop_private_jwk`, `audience_mismatch`, and `untrusted_issuer`) remain preserved on
+/// [`VerificationError::reason_code`] for diagnostics and existing unit tests, while this
+/// helper normalizes them to the interop bundle vocabulary.
 pub fn bundle_reason_code(reason_code: &str) -> &str {
-    match reason_code {
-        "scope_escalation" | "scope_widened" => "scope_widened",
-        "audience_mismatch" => "invalid_audience",
-        "dpop_missing"
-        | "dpop_invalid_proof"
-        | "dpop_invalid_typ"
-        | "dpop_missing_jwk"
-        | "dpop_private_jwk"
-        | "dpop_invalid_signature"
-        | "dpop_malformed_claims"
-        | "dpop_missing_jti"
-        | "dpop_htm_mismatch"
-        | "dpop_invalid_htu"
-        | "dpop_invalid_target_uri"
-        | "dpop_htu_mismatch"
-        | "dpop_iat_future"
-        | "dpop_iat_stale"
-        | "missing_cnf_jkt"
-        | "dpop_invalid_jwk"
-        | "dpop_jkt_mismatch"
-        | "dpop_replay" => "invalid_dpop",
-        "dpop_ath_mismatch" => "invalid_ath",
-        "untrusted_issuer" | "invalid_signature" => "invalid_issuer",
-        "chain_integrity_violation" => "invalid_parent_hash",
-        "grant_aborted" => "reauth_required",
-        "insufficient_scope" | "resource_not_allowed" | "max_spend_exceeded" => {
-            "action_unauthorized"
-        }
-        other => other,
-    }
+    conformance::cached_policy_map().normalize_reason_code(reason_code)
 }
 
 fn map_core_chain_error(err: WimseError) -> VerificationError {

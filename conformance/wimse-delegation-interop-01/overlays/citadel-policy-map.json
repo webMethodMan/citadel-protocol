@@ -1,0 +1,214 @@
+{
+  "schema_version": "1.0",
+  "bundle_ref": "conformance/wimse-delegation-interop-01/bundles/vectors.json",
+  "reason_code_map": {
+    "audience_mismatch": "invalid_audience",
+    "chain_integrity_violation": "invalid_parent_hash",
+    "dpop_ath_mismatch": "invalid_ath",
+    "dpop_htm_mismatch": "invalid_dpop",
+    "dpop_htu_mismatch": "invalid_dpop",
+    "dpop_iat_future": "invalid_dpop",
+    "dpop_iat_stale": "invalid_dpop",
+    "dpop_invalid_jwk": "invalid_dpop",
+    "dpop_invalid_htu": "invalid_dpop",
+    "dpop_invalid_proof": "invalid_dpop",
+    "dpop_invalid_signature": "invalid_dpop",
+    "dpop_invalid_target_uri": "invalid_dpop",
+    "dpop_invalid_typ": "invalid_dpop",
+    "dpop_jkt_mismatch": "invalid_dpop",
+    "dpop_malformed_claims": "invalid_dpop",
+    "dpop_missing": "invalid_dpop",
+    "dpop_missing_jti": "invalid_dpop",
+    "dpop_missing_jwk": "invalid_dpop",
+    "dpop_private_jwk": "invalid_dpop",
+    "dpop_replay": "invalid_dpop",
+    "grant_aborted": "reauth_required",
+    "insufficient_scope": "action_unauthorized",
+    "invalid_signature": "invalid_issuer",
+    "max_spend_exceeded": "action_unauthorized",
+    "missing_cnf_jkt": "invalid_dpop",
+    "resource_not_allowed": "action_unauthorized",
+    "scope_escalation": "scope_widened",
+    "scope_widened": "scope_widened",
+    "untrusted_issuer": "invalid_issuer"
+  },
+  "id_splits": [
+    {
+      "id": "NEG-09",
+      "citadel_ids": [
+        "NEG-09"
+      ],
+      "bundle_ids": [
+        "NEG-09a",
+        "NEG-09b",
+        "NEG-09c",
+        "NEG-09d"
+      ],
+      "parity_pairs": [
+        {
+          "citadel_id": "NEG-09",
+          "bundle_id": "NEG-09a"
+        }
+      ],
+      "notes": "Seed fixture NEG-09 covers NEG-09a (token_expired, 401); neg09_nbf_and_exp_with_configurable_skew_enforced also covers premature nbf (NEG-09c, token_not_yet_valid, 401) and skew bounds (POS-05)."
+    },
+    {
+      "id": "NEG-11",
+      "citadel_ids": [
+        "NEG-11a",
+        "NEG-11b"
+      ],
+      "bundle_ids": [
+        "NEG-11"
+      ],
+      "parity_pairs": [
+        {
+          "citadel_id": "NEG-11a",
+          "bundle_id": "NEG-11"
+        },
+        {
+          "citadel_id": "NEG-11b",
+          "bundle_id": "NEG-11"
+        }
+      ],
+      "notes": "Intentionally split into root-revoked (NEG-11a) and leaf-revoked (NEG-11b) fixtures to assert hop-opaque error indistinguishability; both match bundle NEG-11 (DENY / 401 / policy / revoked)."
+    },
+    {
+      "id": "NEG-12",
+      "citadel_ids": [
+        "NEG-12"
+      ],
+      "bundle_ids": [
+        "NEG-12a",
+        "NEG-12b"
+      ],
+      "parity_pairs": [
+        {
+          "citadel_id": "NEG-12",
+          "bundle_id": "NEG-12a"
+        }
+      ],
+      "notes": "Seed fixture NEG-12 matches NEG-12a (FAIL_CLOSED / 503 / availability / revocation_stale, including failed refresh immutability)."
+    },
+    {
+      "id": "NEG-10d-10e",
+      "citadel_ids": [
+        "NEG-10b",
+        "NEG-10c"
+      ],
+      "bundle_ids": [
+        "NEG-10d",
+        "NEG-10e"
+      ],
+      "parity_pairs": [
+        {
+          "citadel_id": "NEG-10c",
+          "bundle_id": "NEG-10e"
+        }
+      ],
+      "notes": "Bundle NEG-10d (action_conflict, 409) corresponds to step 2 of Citadel NEG-10b (action_in_flight, 409); bundle NEG-10e (reauth_required, 403) corresponds semantically to Citadel NEG-10c (grant_aborted, 403)."
+    }
+  ],
+  "deferred_overrides": {
+    "NEG-02": {
+      "bundle_expected": {
+        "decision": "DENY",
+        "http_status": 403,
+        "outcome_class": "policy",
+        "reason_code": "invalid_parent_hash"
+      },
+      "citadel_expected": {
+        "decision": "DENY",
+        "http_status": 403,
+        "outcome_class": "policy",
+        "reason_code": "depth_exceeded"
+      },
+      "semantic_bundle_id": "NEG-03",
+      "reason": "Scenario numbering permutation between draft bundle and Citadel seed fixtures — bundle NEG-02 tests broken parent_hash (invalid_parent_hash), whereas Citadel NEG-02 tests redelegation disallowed / depth_exceeded (matching bundle NEG-03).",
+      "status": "deferred"
+    },
+    "NEG-03": {
+      "bundle_expected": {
+        "decision": "DENY",
+        "http_status": 403,
+        "outcome_class": "policy",
+        "reason_code": "depth_exceeded"
+      },
+      "citadel_expected": {
+        "decision": "DENY",
+        "http_status": 401,
+        "outcome_class": "policy",
+        "reason_code": "chain_integrity_violation",
+        "normalized_reason_code": "invalid_parent_hash"
+      },
+      "semantic_bundle_id": "NEG-02",
+      "reason": "Status and scenario numbering conflict deferred pending spec alignment — bundle NEG-03 is DENY / 403 / policy / depth_exceeded, whereas Citadel NEG-03 tests broken parent_hash (DENY / 401 / policy / chain_integrity_violation, normalized to invalid_parent_hash, matching bundle NEG-02).",
+      "status": "deferred"
+    },
+    "NEG-04": {
+      "bundle_expected": {
+        "decision": "DENY",
+        "http_status": 403,
+        "outcome_class": "policy",
+        "reason_code": "redelegation_disallowed"
+      },
+      "citadel_expected": {
+        "decision": "DENY",
+        "http_status": 401,
+        "outcome_class": "policy",
+        "reason_code": "subject_continuity_violation"
+      },
+      "reason": "Status and scenario conflict deferred pending spec alignment — bundle NEG-04 is DENY / 403 / policy / redelegation_disallowed, whereas Citadel NEG-04 tests DT_0.sub continuity (DENY / 401 / policy / subject_continuity_violation).",
+      "status": "deferred"
+    },
+    "NEG-10b": {
+      "bundle_expected": {
+        "decision": "HOLD_AMBIGUOUS",
+        "http_status": 409,
+        "outcome_class": "availability",
+        "reason_code": "operation_in_flight"
+      },
+      "citadel_expected": {
+        "decision": "HOLD_AMBIGUOUS",
+        "http_status": 409,
+        "outcome_class": "policy",
+        "reason_code": "operation_in_flight"
+      },
+      "reason": "Outcome class delta deferred — decision (HOLD_AMBIGUOUS), HTTP status (409), and reason_code (operation_in_flight) match, while Citadel retains outcome_class=policy (vs bundle availability) for citadel-mcp-server audit tests.",
+      "status": "deferred"
+    },
+    "NEG-10c": {
+      "bundle_expected": {
+        "decision": "FAIL_CLOSED",
+        "http_status": 503,
+        "outcome_class": "availability",
+        "reason_code": "reconciliation_unavailable"
+      },
+      "citadel_expected": {
+        "decision": "DENY",
+        "http_status": 403,
+        "outcome_class": "policy",
+        "reason_code": "grant_aborted",
+        "normalized_reason_code": "reauth_required"
+      },
+      "semantic_bundle_id": "NEG-10e",
+      "reason": "Decision, status, and scenario conflict deferred — bundle NEG-10c is FAIL_CLOSED / 503 / availability / reconciliation_unavailable, whereas Citadel NEG-10c tests reuse of a confirmed ABORTED grant (DENY / 403 / policy / grant_aborted, normalized to reauth_required, matching bundle NEG-10e).",
+      "status": "deferred"
+    }
+  },
+  "bundle_only_ids": [
+    "NEG-15",
+    "NEG-16",
+    "NEG-17",
+    "NEG-18",
+    "NEG-19",
+    "NEG-20",
+    "NEG-21",
+    "NEG-22a",
+    "NEG-22b",
+    "NEG-22c",
+    "NEG-22d",
+    "POS-05",
+    "POS-06"
+  ]
+}
