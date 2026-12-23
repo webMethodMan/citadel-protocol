@@ -1,10 +1,63 @@
-//! Deterministic WIMSE Delegation Interop Profile 01 conformance fixture model and generator.
+//! Deterministic WIMSE Delegation Interop Profile 01 conformance fixture model, generator,
+//! and dynamic bundle loader.
 //!
 //! Uses fixed, test-only ES256 (P-256) keys (NEVER production keys) to generate all 22 seed
 //! JSON fixtures under `conformance/wimse-delegation-interop-01/fixtures/` plus
 //! `emilia-stop-cases.json`. Every `DT_0` (token 0) carries a valid `client_id` claim prior
 //! to ES256 signing for cross-loader compatibility with ASOR-04 Section 11 02-mode loaders
 //! (Python `attenu-guard` 0.23.0 and TypeScript 0.17.0).
+//!
+//! ## Interop Bundle Reconciliation Matrix (`bundles/vectors.json`, 38 vectors <-> 22 seed fixtures)
+//!
+//! ### Shared IDs (16 present in both sets)
+//! - `POS-01` .. `POS-04`: `ALLOW / 200 / allow / reason_code=None` (exact parity; `POS-04`
+//!   verifies inclusive `[0, max_status_age_secs]` at 299 s and 300 s).
+//! - `NEG-01`: `DENY / 403 / policy / scope_widened` (`ERR_SCOPE_WIDENED`; exact parity).
+//! - `NEG-02`: `DENY / 403 / policy` matches; scenario numbering differs (bundle `NEG-02` tests
+//!   broken `parent_hash` / `invalid_parent_hash`, whereas Citadel `NEG-02` tests redelegation
+//!   disallowed / `depth_exceeded`).
+//! - `NEG-03` (**status conflict**): bundle `NEG-03` is `DENY / 403 / policy / depth_exceeded`;
+//!   Citadel `NEG-03` tests broken `parent_hash` (`DENY / 401 / policy / chain_integrity_violation`,
+//!   normalized via `bundle_reason_code` to `invalid_parent_hash`, matching bundle `NEG-02`).
+//! - `NEG-04` (**status conflict**): bundle `NEG-04` is `DENY / 403 / policy / redelegation_disallowed`;
+//!   Citadel `NEG-04` tests `DT_0.sub` continuity (`DENY / 401 / policy / subject_continuity_violation`).
+//! - `NEG-05`: `DENY / 403 / policy` matches (`audience_mismatch` -> `invalid_audience`).
+//! - `NEG-06`: `DENY / 401 / policy` matches (`dpop_*` granular codes -> `invalid_dpop`).
+//! - `NEG-07`: `DENY / 401 / policy` matches (`dpop_ath_mismatch` -> `invalid_ath`).
+//! - `NEG-08`: `DENY / 401 / policy` matches (`untrusted_issuer` -> `invalid_issuer`).
+//! - `NEG-10a`: `DENY / 403 / policy / grant_replayed` (exact parity).
+//! - `NEG-10b`: `HOLD_AMBIGUOUS / 409 / operation_in_flight` matches; `outcome_class` differs
+//!   (bundle `availability` vs Citadel `policy`, retained for `citadel-mcp-server` audit tests).
+//! - `NEG-10c` (**decision & status conflict**): bundle `NEG-10c` is `FAIL_CLOSED / 503 / availability /
+//!   reconciliation_unavailable`; Citadel `NEG-10c` tests reuse of a confirmed `ABORTED` grant
+//!   (`DENY / 403 / policy / grant_aborted`, which maps semantically to bundle `NEG-10e`
+//!   `DENY / 403 / policy / reauth_required`).
+//! - `NEG-13`: `FAIL_CLOSED / 503 / could_not_verify / unenforceable_constraint` (exact parity).
+//!
+//! ### Intentional Splits
+//! - `NEG-09` (Citadel) <-> `NEG-09a`, `NEG-09b`, `NEG-09c`, `NEG-09d` (bundle): seed fixture
+//!   `NEG-09` covers `NEG-09a` (`token_expired`, 401); `neg09_nbf_and_exp_with_configurable_skew_enforced`
+//!   also covers premature `nbf` (`NEG-09c`, `token_not_yet_valid`, 401) and skew bounds (`POS-05`).
+//! - `NEG-11a`, `NEG-11b` (Citadel) <-> `NEG-11` (bundle): intentionally split into root-revoked
+//!   and leaf-revoked fixtures to assert hop-opaque error indistinguishability; both match bundle
+//!   `NEG-11` (`DENY / 401 / policy / revoked`).
+//! - `NEG-12` (Citadel) <-> `NEG-12a`, `NEG-12b` (bundle): seed fixture `NEG-12` matches `NEG-12a`
+//!   (`FAIL_CLOSED / 503 / availability / revocation_stale`, including failed refresh immutability).
+//! - `NEG-10d`, `NEG-10e` (bundle): `NEG-10d` (`action_conflict`, 409) corresponds to step 2 of
+//!   Citadel `NEG-10b` (`action_in_flight`, 409); `NEG-10e` (`reauth_required`, 403) corresponds
+//!   to Citadel `NEG-10c` (`grant_aborted`, 403).
+//!
+//! ### Bundle-Only IDs (not materialized as standalone seed fixtures)
+//! - `NEG-15` .. `NEG-17`: HTTP `WIMSE-Delegation-Chain` framing / duplicate header / JSON hygiene (400).
+//! - `NEG-18`: HTTP header size limit > 16,384 bytes (`FAIL_CLOSED / 431`).
+//! - `NEG-19` .. `NEG-21`: ASOR-04 `authorization_details` validation and `path_prefix` translation (400/403).
+//! - `NEG-22a` .. `NEG-22d`: Leaf action enforcement (`action_unauthorized`, 403; scope, resource,
+//!   and spend limits enforced in `verify_delegation_request` Stage 6).
+//! - `POS-05` .. `POS-06`: Clock skew tolerance and full leaf action-constraint satisfaction (200).
+//!
+//! ### Citadel Extension Fixtures Retained
+//! - `RUN-C`, `RUN-D` (WIMSE-01-pilot two-step retry traces) and `emilia-stop-cases.json`
+//!   (EMILIA Protocol UTC rollover, global Stop, and missing-source inconclusive evaluation).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -20,7 +73,7 @@ use super::{
     GrantClaims, Jwk, JwkSet, JwsProtectedHeader, StatusSnapshot, TrustAnchors,
     ERR_ACTION_IN_FLIGHT, ERR_AUDIENCE_MISMATCH, ERR_BROKEN_CHAIN, ERR_DEPTH_EXCEEDED,
     ERR_DPOP_ATH_MISMATCH, ERR_GRANT_EXPIRED, ERR_GRANT_REPLAYED, ERR_GRANT_REVOKED,
-    ERR_INVALID_DPOP_PROOF, ERR_OPERATION_IN_FLIGHT, ERR_REVOCATION_STALE, ERR_SCOPE_ESCALATION,
+    ERR_INVALID_DPOP_PROOF, ERR_OPERATION_IN_FLIGHT, ERR_REVOCATION_STALE, ERR_SCOPE_WIDENED,
     ERR_SUBJECT_CONTINUITY, ERR_UNENFORCEABLE_CONSTRAINT, ERR_UNTRUSTED_ISSUER,
 };
 
@@ -35,6 +88,155 @@ pub const ACTOR_ORCHESTRATOR: &str = "spiffe://tenant-a.example/agent/orchestrat
 pub const ACTOR_PLANNER: &str = "spiffe://tenant-a.example/agent/planner";
 pub const ACTOR_EXECUTOR: &str = "spiffe://tenant-a.example/agent/executor";
 pub const TARGET_URI: &str = "https://payments.tenant-a.example/v1/transfers";
+
+/// Canonical 38-vector interop bundle path relative to the workspace root.
+pub const INTEROP_BUNDLE_RELATIVE_PATH: &str =
+    "conformance/wimse-delegation-interop-01/bundles/vectors.json";
+
+// -----------------------------------------------------------------------------
+// Dynamic Interop Bundle Loader (`bundles/vectors.json`, 38 vectors)
+// -----------------------------------------------------------------------------
+
+/// Expected verifier outcome carried inside each entry of `bundles/vectors.json`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BundleExpected {
+    pub decision: String,
+    pub http_status: u16,
+    pub outcome_class: String,
+    #[serde(default)]
+    pub reason_code: Option<String>,
+    #[serde(default)]
+    pub downstream_invocations: Option<usize>,
+    #[serde(default)]
+    pub receiver_observation: Option<serde_json::Value>,
+}
+
+/// Inner payload of a vector entry from `conformance/wimse-delegation-interop-01/bundles/vectors.json`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BundleVectorPayload {
+    pub id: String,
+    pub title: String,
+    pub section_ref: String,
+    pub binding: String,
+    #[serde(default)]
+    pub offline_mode: bool,
+    pub now_unix: u64,
+    pub expected: BundleExpected,
+    #[serde(default)]
+    pub trust_anchors: serde_json::Value,
+    #[serde(default)]
+    pub status_list: serde_json::Value,
+    #[serde(default)]
+    pub request: serde_json::Value,
+    #[serde(default)]
+    pub grant_chain: serde_json::Value,
+    #[serde(default)]
+    pub jti_state: Option<serde_json::Value>,
+    #[serde(default)]
+    pub retry_trace: Option<serde_json::Value>,
+}
+
+/// Top-level vector record parsed from `conformance/wimse-delegation-interop-01/bundles/vectors.json`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct InteropBundleVector {
+    pub id: String,
+    pub title: String,
+    pub decision: String,
+    pub status: u16,
+    pub category: String,
+    #[serde(default)]
+    pub summary: String,
+    pub reason: String,
+    #[serde(default)]
+    pub reason_code: Option<String>,
+    pub sourcefile: String,
+    pub payload: BundleVectorPayload,
+}
+
+/// Dynamically loaded interop conformance bundle with deterministic ordering and lookup by `id`.
+#[derive(Debug, Clone)]
+pub struct InteropBundle {
+    vectors: Vec<InteropBundleVector>,
+    by_id: BTreeMap<String, usize>,
+}
+
+impl InteropBundle {
+    /// Returns the number of vectors loaded from the bundle.
+    pub fn len(&self) -> usize {
+        self.vectors.len()
+    }
+
+    /// Returns `true` if the bundle contains zero vectors.
+    pub fn is_empty(&self) -> bool {
+        self.vectors.is_empty()
+    }
+
+    /// Returns all parsed vectors in bundle order.
+    pub fn vectors(&self) -> &[InteropBundleVector] {
+        &self.vectors
+    }
+
+    /// Looks up a bundle vector by its conformance identifier (e.g. `"NEG-01"`, `"POS-01"`).
+    pub fn get(&self, id: &str) -> Option<&InteropBundleVector> {
+        self.by_id.get(id).and_then(|&idx| self.vectors.get(idx))
+    }
+
+    /// Returns an iterator over all vector IDs in sorted order.
+    pub fn ids(&self) -> impl Iterator<Item = &str> {
+        self.by_id.keys().map(String::as_str)
+    }
+
+    /// Returns a map from vector `id` to its parsed [`InteropBundleVector`].
+    pub fn by_id(&self) -> BTreeMap<&str, &InteropBundleVector> {
+        self.by_id
+            .iter()
+            .map(|(k, &idx)| (k.as_str(), &self.vectors[idx]))
+            .collect()
+    }
+}
+
+/// Resolves the canonical path to `conformance/wimse-delegation-interop-01/bundles/vectors.json`
+/// starting from `CARGO_MANIFEST_DIR` and walking up to the workspace root.
+pub fn default_interop_bundle_path() -> PathBuf {
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let workspace_candidate = manifest_dir
+        .parent()
+        .map(|p| p.join(INTEROP_BUNDLE_RELATIVE_PATH));
+    if let Some(path) = workspace_candidate {
+        if path.exists() {
+            return path;
+        }
+    }
+    manifest_dir.join(INTEROP_BUNDLE_RELATIVE_PATH)
+}
+
+/// Loads and indexes an interop bundle JSON file from an explicit path.
+pub fn load_interop_bundle_from(path: &Path) -> Result<InteropBundle, String> {
+    let raw = fs::read_to_string(path)
+        .map_err(|e| format!("failed to read interop bundle {}: {}", path.display(), e))?;
+    let vectors: Vec<InteropBundleVector> = serde_json::from_str(&raw)
+        .map_err(|e| format!("failed to parse interop bundle {}: {}", path.display(), e))?;
+
+    let mut by_id = BTreeMap::new();
+    for (idx, vec_entry) in vectors.iter().enumerate() {
+        if by_id.insert(vec_entry.id.clone(), idx).is_some() {
+            return Err(format!(
+                "duplicate vector id '{}' in interop bundle {}",
+                vec_entry.id,
+                path.display()
+            ));
+        }
+    }
+
+    Ok(InteropBundle { vectors, by_id })
+}
+
+/// Dynamically loads the 38-vector interop bundle from
+/// `conformance/wimse-delegation-interop-01/bundles/vectors.json` relative to the workspace root.
+pub fn load_interop_bundle_vectors() -> Result<InteropBundle, String> {
+    let path = default_interop_bundle_path();
+    load_interop_bundle_from(&path)
+}
 
 // -----------------------------------------------------------------------------
 // Fixed deterministic ES256 (P-256) test-only PKCS#8 keys — NEVER USE IN PRODUCTION
@@ -654,7 +856,7 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
                     http_status: 200,
                     outcome_class: "allow".to_string(),
                     problem_type: None,
-                    reason_code: Some("allow".to_string()),
+                    reason_code: None,
                     www_authenticate: None,
                     hop_opaque: false,
                     final_leaf_jti_state: Some("COMMITTED".to_string()),
@@ -697,7 +899,7 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
                     http_status: 200,
                     outcome_class: "allow".to_string(),
                     problem_type: None,
-                    reason_code: Some("allow".to_string()),
+                    reason_code: None,
                     www_authenticate: None,
                     hop_opaque: false,
                     final_leaf_jti_state: Some("COMMITTED".to_string()),
@@ -760,7 +962,7 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
                     http_status: 200,
                     outcome_class: "allow".to_string(),
                     problem_type: None,
-                    reason_code: Some("allow".to_string()),
+                    reason_code: None,
                     www_authenticate: None,
                     hop_opaque: false,
                     final_leaf_jti_state: Some("COMMITTED".to_string()),
@@ -779,7 +981,7 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
                             http_status: 200,
                             outcome_class: "allow".to_string(),
                             problem_type: None,
-                            reason_code: Some("allow".to_string()),
+                            reason_code: None,
                             www_authenticate: None,
                             hop_opaque: false,
                             final_leaf_jti_state: Some("IN_FLIGHT".to_string()),
@@ -877,7 +1079,7 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
                     http_status: 200,
                     outcome_class: "allow".to_string(),
                     problem_type: None,
-                    reason_code: Some("allow".to_string()),
+                    reason_code: None,
                     www_authenticate: None,
                     hop_opaque: false,
                     final_leaf_jti_state: None,
@@ -896,7 +1098,7 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
                             http_status: 200,
                             outcome_class: "allow".to_string(),
                             problem_type: None,
-                            reason_code: Some("allow".to_string()),
+                            reason_code: None,
                             www_authenticate: None,
                             hop_opaque: false,
                             final_leaf_jti_state: None,
@@ -915,7 +1117,7 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
                             http_status: 200,
                             outcome_class: "allow".to_string(),
                             problem_type: None,
-                            reason_code: Some("allow".to_string()),
+                            reason_code: None,
                             www_authenticate: None,
                             hop_opaque: false,
                             final_leaf_jti_state: None,
@@ -967,8 +1169,8 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
                     decision: "DENY".to_string(),
                     http_status: 403,
                     outcome_class: "policy".to_string(),
-                    problem_type: Some(ERR_SCOPE_ESCALATION.to_string()),
-                    reason_code: Some("scope_escalation".to_string()),
+                    problem_type: Some(ERR_SCOPE_WIDENED.to_string()),
+                    reason_code: Some("scope_widened".to_string()),
                     www_authenticate: None,
                     hop_opaque: false,
                     final_leaf_jti_state: Some("UNSEEN".to_string()),
