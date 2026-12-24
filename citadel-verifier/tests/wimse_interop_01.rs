@@ -17,9 +17,12 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use citadel_verifier::wimse::conformance::{
-    load_interop_bundle_vectors, load_policy_map, ConformanceFixture, DeterministicEs256Keys,
-    EmiliaStopCasesFile, FixtureExpected, FixtureRequest, ACTOR_EXECUTOR, ACTOR_ORCHESTRATOR,
-    FIXTURE_NOW_UNIX, ROOT_CLIENT_ID, ROOT_SUB, TARGET_URI, TDA_ISSUER, TENANT_ID, TRUST_DOMAIN,
+    compute_sha256_hex, default_interop_bundle_path, load_interop_bundle_vectors, load_policy_map,
+    verify_default_interop_bundle_lock, verify_interop_bundle_bytes_against_lock,
+    ConformanceFixture, DeterministicEs256Keys, EmiliaStopCasesFile, FixtureExpected,
+    FixtureRequest, InteropSourceLock, ACTOR_EXECUTOR, ACTOR_ORCHESTRATOR, FIXTURE_NOW_UNIX,
+    INTEROP_BUNDLE_RELATIVE_PATH, ROOT_CLIENT_ID, ROOT_SUB, TARGET_URI, TDA_ISSUER, TENANT_ID,
+    TRUST_DOMAIN,
 };
 use citadel_verifier::wimse::{
     bundle_reason_code, compute_ath, encode_parent_hash, parse_compact_jws,
@@ -2396,5 +2399,57 @@ fn verify_interop_bundle_parity_on_shared_vectors() {
     assert_eq!(
         bundle_only, expected_bundle_only,
         "bundle-only vector ID set drifted; update overlays/citadel-policy-map.json"
+    );
+}
+
+#[test]
+fn verify_wimse_interop_source_lock_matches_bundle_checksum_and_vector_count() {
+    let (lock, bundle) = verify_default_interop_bundle_lock()
+        .expect("conformance/wimse-delegation-interop-01/interop-source.lock must match bundles/vectors.json");
+
+    assert_eq!(
+        lock.source_repo,
+        "webMethodMan/wimse-delegation-interop-profile"
+    );
+    assert_eq!(lock.bundle_path, INTEROP_BUNDLE_RELATIVE_PATH);
+    assert_eq!(lock.vector_count, 38);
+    assert_eq!(bundle.len(), 38);
+    assert_eq!(
+        bundle.ids().count(),
+        bundle.len(),
+        "every vector ID in bundles/vectors.json must be unique"
+    );
+
+    // Verify independent SHA-256 computation over raw file bytes matches interop-source.lock.
+    let raw_bytes = fs::read(default_interop_bundle_path())
+        .expect("read conformance/wimse-delegation-interop-01/bundles/vectors.json");
+    assert_eq!(
+        compute_sha256_hex(&raw_bytes),
+        lock.bundle_sha256,
+        "bundles/vectors.json SHA-256 drifted from interop-source.lock"
+    );
+
+    // Negative check 1: mutating vectors.json without updating interop-source.lock fails loudly.
+    let mut mutated = raw_bytes.clone();
+    mutated.push(b'\n');
+    let err = verify_interop_bundle_bytes_against_lock(&lock, &mutated, "mutated-vectors.json")
+        .expect_err("mutating vectors.json without updating lockfile must fail");
+    assert!(err.contains("SHA-256 mismatch"), "unexpected error: {}", err);
+
+    // Negative check 2: duplicate vector IDs fail loudly even if hash & count match.
+    let first = bundle.vectors().first().expect("non-empty bundle").clone();
+    let dup_bytes = serde_json::to_vec(&vec![first.clone(), first]).expect("serialize dup");
+    let dup_lock = InteropSourceLock {
+        bundle_sha256: compute_sha256_hex(&dup_bytes),
+        vector_count: 2,
+        ..lock
+    };
+    let dup_err =
+        verify_interop_bundle_bytes_against_lock(&dup_lock, &dup_bytes, "dup-vectors.json")
+            .expect_err("duplicate vector IDs must fail loudly");
+    assert!(
+        dup_err.contains("duplicate vector id"),
+        "unexpected duplicate-ID error: {}",
+        dup_err
     );
 }

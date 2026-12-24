@@ -1,0 +1,9 @@
+{
+  "source_repo": "webMethodMan/wimse-delegation-interop-profile",
+  "bundle_path": "conformance/wimse-delegation-interop-01/bundles/vectors.json",
+  "bundle_sha256": "d8830f6d16100cba842512f56f705f88946e629bb7cbb1f52bc09065aaafb40c",
+  "vector_count": 38,
+  "pinned_ref": "draft-01",
+  "pinned_commit": null,
+  "schema_version": null
+}
