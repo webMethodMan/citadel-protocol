@@ -11,7 +11,8 @@ use citadel_verifier::wimse::{
     JtiStateStore, Jwk, JwsProtectedHeader, StatusSnapshot, ERR_ACTION_IN_FLIGHT,
     ERR_AUDIENCE_MISMATCH, ERR_BROKEN_CHAIN, ERR_DEPTH_EXCEEDED, ERR_DPOP_ATH_MISMATCH,
     ERR_GRANT_EXPIRED, ERR_GRANT_REPLAYED, ERR_GRANT_REVOKED, ERR_HARDWARE_ANCHOR_FAILED,
-    ERR_INVALID_DPOP_PROOF, ERR_OPERATION_IN_FLIGHT, ERR_REVOCATION_STALE, ERR_SCOPE_ESCALATION,
+    ERR_INVALID_DPOP_PROOF, ERR_OPERATION_IN_FLIGHT, ERR_RECONCILIATION_UNAVAILABLE,
+    ERR_REDELEGATION_DISALLOWED, ERR_REVOCATION_STALE, ERR_SCOPE_ESCALATION,
     ERR_SUBJECT_CONTINUITY, ERR_UNENFORCEABLE_CONSTRAINT, ERR_UNTRUSTED_ISSUER,
 };
 use ring::rand::SystemRandom;
@@ -636,7 +637,7 @@ async fn single_use_tools_policy_aborts_on_pre_commit_failure_and_blocks_reuse()
     // Pre-commit policy refusal must atomically transition jti to Aborted
     assert_eq!(srv.jti_store.get_state("jti-leaf-abort"), JtiState::Aborted);
 
-    // Reusing the aborted grant must fail with NEG-10c (403 grant-replayed)
+    // Reusing the aborted grant must fail with NEG-10e (403 grant-replayed / reauth_required)
     let dpop2 = sign_es256_dpop(
         &keys.holder_es256,
         &keys.holder_es256_jwk,
@@ -664,7 +665,7 @@ async fn single_use_tools_policy_aborts_on_pre_commit_failure_and_blocks_reuse()
     );
     let prob: ProblemDetails = resp2.json().await.unwrap();
     assert_eq!(prob.problem_type, ERR_GRANT_REPLAYED);
-    assert_eq!(prob.conformance_code.as_deref(), Some("NEG-10c"));
+    assert_eq!(prob.conformance_code.as_deref(), Some("NEG-10e"));
 }
 
 #[tokio::test]
@@ -729,51 +730,67 @@ async fn negative_conformance_neg01_through_neg13_problem_json_challenges_and_au
         assert_eq!(p.decision, Decision::Deny);
     }
 
-    // NEG-02: Redelegation forbidden / depth exceeded -> 403 urn:ietf:params:wimse:error:depth-exceeded
+    // NEG-02: Broken parent_hash link -> 403 urn:ietf:params:wimse:error:broken-chain
     {
-        let mut root_c = make_root_claims(&srv.resource_uri, "jti-neg02-r");
-        root_c.allow_redelegation = false;
+        let root_c = make_root_claims(&srv.resource_uri, "jti-neg02-r");
         let root_raw = sign_es256_grant(&root_c, &keys.tda_es256, "tda-es256-1");
-        let leaf_c = make_leaf_claims(&root_raw, &srv.resource_uri, "jti-neg02-l", &keys.holder_es256_jkt, true);
+        let mut leaf_c = make_leaf_claims(&root_raw, &srv.resource_uri, "jti-neg02-l", &keys.holder_es256_jkt, true);
+        leaf_c.parent_hash = Some(hex::encode([0xAAu8; 32]));
         let leaf_raw = sign_es256_grant(&leaf_c, &keys.tda_es256, "tda-es256-1");
         let dpop = sign_es256_dpop(&keys.holder_es256, &keys.holder_es256_jwk, "POST", &srv.resource_uri, &leaf_raw, NOW, "d-neg02");
         let resp = send_req(&root_raw, &leaf_raw, Some(dpop), "op-neg02").await.unwrap();
         assert_eq!(resp.status(), 403);
         let p: ProblemDetails = resp.json().await.unwrap();
-        assert_eq!(p.problem_type, ERR_DEPTH_EXCEEDED);
+        assert_eq!(p.problem_type, ERR_BROKEN_CHAIN);
         assert_eq!(p.conformance_code.as_deref(), Some("NEG-02"));
     }
 
-    // NEG-03: Broken parent_hash link -> 401 urn:ietf:params:wimse:error:broken-chain
+    // NEG-03: Depth limit exceeded (depth > max_depth) -> 403 urn:ietf:params:wimse:error:depth-exceeded
     {
-        let root_c = make_root_claims(&srv.resource_uri, "jti-neg03-r");
+        let mut root_c = make_root_claims(&srv.resource_uri, "jti-neg03-r");
+        root_c.max_depth = 0;
+        root_c.allow_redelegation = true;
         let root_raw = sign_es256_grant(&root_c, &keys.tda_es256, "tda-es256-1");
         let mut leaf_c = make_leaf_claims(&root_raw, &srv.resource_uri, "jti-neg03-l", &keys.holder_es256_jkt, true);
-        leaf_c.parent_hash = Some(hex::encode([0xAAu8; 32]));
+        leaf_c.max_depth = 0;
         let leaf_raw = sign_es256_grant(&leaf_c, &keys.tda_es256, "tda-es256-1");
         let dpop = sign_es256_dpop(&keys.holder_es256, &keys.holder_es256_jwk, "POST", &srv.resource_uri, &leaf_raw, NOW, "d-neg03");
         let resp = send_req(&root_raw, &leaf_raw, Some(dpop), "op-neg03").await.unwrap();
-        assert_eq!(resp.status(), 401);
-        assert_401_challenge(resp.headers(), r#"DPoP error="invalid_token""#);
+        assert_eq!(resp.status(), 403);
         let p: ProblemDetails = resp.json().await.unwrap();
-        assert_eq!(p.problem_type, ERR_BROKEN_CHAIN);
+        assert_eq!(p.problem_type, ERR_DEPTH_EXCEEDED);
         assert_eq!(p.conformance_code.as_deref(), Some("NEG-03"));
     }
 
-    // NEG-04: DT_0.sub continuity violation -> 401 urn:ietf:params:wimse:error:subject-continuity-violation
+    // NEG-04: Redelegation disallowed -> 403 urn:ietf:params:wimse:error:redelegation-disallowed
     {
-        let root_c = make_root_claims(&srv.resource_uri, "jti-neg04-r");
+        let mut root_c = make_root_claims(&srv.resource_uri, "jti-neg04-r");
+        root_c.allow_redelegation = false;
         let root_raw = sign_es256_grant(&root_c, &keys.tda_es256, "tda-es256-1");
-        let mut leaf_c = make_leaf_claims(&root_raw, &srv.resource_uri, "jti-neg04-l", &keys.holder_es256_jkt, true);
-        leaf_c.sub = "user:bob@acme.example".to_string();
+        let leaf_c = make_leaf_claims(&root_raw, &srv.resource_uri, "jti-neg04-l", &keys.holder_es256_jkt, true);
         let leaf_raw = sign_es256_grant(&leaf_c, &keys.tda_es256, "tda-es256-1");
         let dpop = sign_es256_dpop(&keys.holder_es256, &keys.holder_es256_jwk, "POST", &srv.resource_uri, &leaf_raw, NOW, "d-neg04");
         let resp = send_req(&root_raw, &leaf_raw, Some(dpop), "op-neg04").await.unwrap();
+        assert_eq!(resp.status(), 403);
+        let p: ProblemDetails = resp.json().await.unwrap();
+        assert_eq!(p.problem_type, ERR_REDELEGATION_DISALLOWED);
+        assert_eq!(p.conformance_code.as_deref(), Some("NEG-04"));
+    }
+
+    // Citadel extension: DT_0.sub continuity violation -> 401 urn:ietf:params:wimse:error:subject-continuity-violation
+    {
+        let root_c = make_root_claims(&srv.resource_uri, "jti-subcont-r");
+        let root_raw = sign_es256_grant(&root_c, &keys.tda_es256, "tda-es256-1");
+        let mut leaf_c = make_leaf_claims(&root_raw, &srv.resource_uri, "jti-subcont-l", &keys.holder_es256_jkt, true);
+        leaf_c.sub = "user:bob@acme.example".to_string();
+        let leaf_raw = sign_es256_grant(&leaf_c, &keys.tda_es256, "tda-es256-1");
+        let dpop = sign_es256_dpop(&keys.holder_es256, &keys.holder_es256_jwk, "POST", &srv.resource_uri, &leaf_raw, NOW, "d-subcont");
+        let resp = send_req(&root_raw, &leaf_raw, Some(dpop), "op-subcont").await.unwrap();
         assert_eq!(resp.status(), 401);
         assert_401_challenge(resp.headers(), r#"DPoP error="invalid_token""#);
         let p: ProblemDetails = resp.json().await.unwrap();
         assert_eq!(p.problem_type, ERR_SUBJECT_CONTINUITY);
-        assert_eq!(p.conformance_code.as_deref(), Some("NEG-04"));
+        assert_eq!(p.conformance_code, None);
     }
 
     // NEG-05: Audience mismatch -> 403 urn:ietf:params:wimse:error:audience-mismatch
@@ -900,6 +917,7 @@ async fn negative_conformance_neg01_through_neg13_problem_json_challenges_and_au
         assert_eq!(p_same.problem_type, ERR_OPERATION_IN_FLIGHT);
         assert_eq!(p_same.conformance_code.as_deref(), Some("NEG-10b"));
         assert_eq!(p_same.decision, Decision::HoldAmbiguous);
+        assert_eq!(p_same.outcome_class, AuditOutcomeClass::Availability);
 
         let dpop_new = sign_es256_dpop(&keys.holder_es256, &keys.holder_es256_jwk, "POST", &srv.resource_uri, &leaf_raw, NOW, "d-10b-2");
         let resp_new = send_req(&root_raw, &leaf_raw, Some(dpop_new), "op-10b-other").await.unwrap();
@@ -908,6 +926,19 @@ async fn negative_conformance_neg01_through_neg13_problem_json_challenges_and_au
         assert_eq!(p_new.problem_type, ERR_ACTION_IN_FLIGHT);
         assert_eq!(p_new.conformance_code.as_deref(), Some("NEG-10b"));
         assert_eq!(p_new.decision, Decision::HoldAmbiguous);
+        assert_eq!(p_new.outcome_class, AuditOutcomeClass::Policy);
+
+        // NEG-10c: Reconciliation unavailable while IN_FLIGHT -> 503 FAIL_CLOSED / availability
+        srv.jti_store.set_reconciliation_unavailable(true);
+        let dpop_10c = sign_es256_dpop(&keys.holder_es256, &keys.holder_es256_jwk, "POST", &srv.resource_uri, &leaf_raw, NOW, "d-10c-1");
+        let resp_10c = send_req(&root_raw, &leaf_raw, Some(dpop_10c), "op-10b-orig").await.unwrap();
+        assert_eq!(resp_10c.status(), 503);
+        let p_10c: ProblemDetails = resp_10c.json().await.unwrap();
+        assert_eq!(p_10c.problem_type, ERR_RECONCILIATION_UNAVAILABLE);
+        assert_eq!(p_10c.conformance_code.as_deref(), Some("NEG-10c"));
+        assert_eq!(p_10c.decision, Decision::FailClosed);
+        assert_eq!(p_10c.outcome_class, AuditOutcomeClass::Availability);
+        srv.jti_store.set_reconciliation_unavailable(false);
     }
 
     // NEG-11: Confirmed revocation of root hop -> 401 urn:ietf:params:wimse:error:grant-revoked + RFC 9449/9728 WWW-Authenticate + hop-opaque detail
@@ -979,7 +1010,7 @@ async fn negative_conformance_neg01_through_neg13_problem_json_challenges_and_au
     let events = srv.audit_sink.events();
     assert!(events.iter().any(|e| e.decision == Decision::Allow && e.outcome_class == AuditOutcomeClass::Allow));
     assert!(events.iter().any(|e| e.decision == Decision::Deny && e.outcome_class == AuditOutcomeClass::Policy));
-    assert!(events.iter().any(|e| e.decision == Decision::HoldAmbiguous && e.outcome_class == AuditOutcomeClass::Policy));
+    assert!(events.iter().any(|e| e.decision == Decision::HoldAmbiguous && e.outcome_class == AuditOutcomeClass::Availability));
     assert!(events.iter().any(|e| e.decision == Decision::FailClosed && e.outcome_class == AuditOutcomeClass::Availability));
     assert!(events.iter().any(|e| e.decision == Decision::FailClosed && e.outcome_class == AuditOutcomeClass::CouldNotVerify));
 }

@@ -1,41 +1,35 @@
 //! Deterministic WIMSE Delegation Interop Profile 01 conformance fixture model, generator,
 //! and dynamic bundle loader.
 //!
-//! Uses fixed, test-only ES256 (P-256) keys (NEVER production keys) to generate all 22 seed
+//! Uses fixed, test-only ES256 (P-256) keys (NEVER production keys) to generate all 23 seed
 //! JSON fixtures under `conformance/wimse-delegation-interop-01/fixtures/` plus
 //! `emilia-stop-cases.json`. Every `DT_0` (token 0) carries a valid `client_id` claim prior
 //! to ES256 signing for cross-loader compatibility with ASOR-04 Section 11 02-mode loaders
 //! (Python `attenu-guard` 0.23.0 and TypeScript 0.17.0).
 //!
-//! ## Interop Bundle Reconciliation Matrix (`bundles/vectors.json`, 38 vectors <-> 22 seed fixtures)
+//! ## Interop Bundle Reconciliation Matrix (`bundles/vectors.json`, 38 vectors <-> 23 seed fixtures)
 //!
-//! Reason-code normalization, intentional ID splits, and deferred Citadel policy overrides are
-//! externalized in `conformance/wimse-delegation-interop-01/overlays/citadel-policy-map.json`
-//! and loaded dynamically via [`load_policy_map`].
+//! Reason-code normalization and intentional ID splits are externalized in
+//! `conformance/wimse-delegation-interop-01/overlays/citadel-policy-map.json`
+//! and loaded dynamically via [`load_policy_map`]. All 17 shared IDs maintain full 4-way
+//! normalized parity with zero deferred overrides.
 //!
-//! ### Shared IDs (16 present in both sets)
+//! ### Shared IDs (17 present in both sets — 100% normalized parity)
 //! - `POS-01` .. `POS-04`: `ALLOW / 200 / allow / reason_code=None` (exact parity; `POS-04`
 //!   verifies inclusive `[0, max_status_age_secs]` at 299 s and 300 s).
 //! - `NEG-01`: `DENY / 403 / policy / scope_widened` (`ERR_SCOPE_WIDENED`; exact parity).
-//! - `NEG-02`: `DENY / 403 / policy` matches; scenario numbering differs (bundle `NEG-02` tests
-//!   broken `parent_hash` / `invalid_parent_hash`, whereas Citadel `NEG-02` tests redelegation
-//!   disallowed / `depth_exceeded`).
-//! - `NEG-03` (**status conflict**): bundle `NEG-03` is `DENY / 403 / policy / depth_exceeded`;
-//!   Citadel `NEG-03` tests broken `parent_hash` (`DENY / 401 / policy / chain_integrity_violation`,
-//!   normalized via `bundle_reason_code` to `invalid_parent_hash`, matching bundle `NEG-02`).
-//! - `NEG-04` (**status conflict**): bundle `NEG-04` is `DENY / 403 / policy / redelegation_disallowed`;
-//!   Citadel `NEG-04` tests `DT_0.sub` continuity (`DENY / 401 / policy / subject_continuity_violation`).
-//! - `NEG-05`: `DENY / 403 / policy` matches (`audience_mismatch` -> `invalid_audience`).
-//! - `NEG-06`: `DENY / 401 / policy` matches (`dpop_*` granular codes -> `invalid_dpop`).
-//! - `NEG-07`: `DENY / 401 / policy` matches (`dpop_ath_mismatch` -> `invalid_ath`).
-//! - `NEG-08`: `DENY / 401 / policy` matches (`untrusted_issuer` -> `invalid_issuer`).
+//! - `NEG-02`: `DENY / 403 / policy` (`chain_integrity_violation` -> `invalid_parent_hash`).
+//! - `NEG-03`: `DENY / 403 / policy / depth_exceeded` (exact parity).
+//! - `NEG-04`: `DENY / 403 / policy / redelegation_disallowed` (exact parity; `DT_0.sub`
+//!   continuity remains enforced in `citadel-verifier` and covered by unit/integration tests).
+//! - `NEG-05`: `DENY / 403 / policy` (`audience_mismatch` -> `invalid_audience`).
+//! - `NEG-06`: `DENY / 401 / policy` (`dpop_*` granular codes -> `invalid_dpop`).
+//! - `NEG-07`: `DENY / 401 / policy` (`dpop_ath_mismatch` -> `invalid_ath`).
+//! - `NEG-08`: `DENY / 401 / policy` (`untrusted_issuer` -> `invalid_issuer`).
 //! - `NEG-10a`: `DENY / 403 / policy / grant_replayed` (exact parity).
-//! - `NEG-10b`: `HOLD_AMBIGUOUS / 409 / operation_in_flight` matches; `outcome_class` differs
-//!   (bundle `availability` vs Citadel `policy`, retained for `citadel-mcp-server` audit tests).
-//! - `NEG-10c` (**decision & status conflict**): bundle `NEG-10c` is `FAIL_CLOSED / 503 / availability /
-//!   reconciliation_unavailable`; Citadel `NEG-10c` tests reuse of a confirmed `ABORTED` grant
-//!   (`DENY / 403 / policy / grant_aborted`, which maps semantically to bundle `NEG-10e`
-//!   `DENY / 403 / policy / reauth_required`).
+//! - `NEG-10b`: `HOLD_AMBIGUOUS / 409 / availability / operation_in_flight` (exact parity).
+//! - `NEG-10c`: `FAIL_CLOSED / 503 / availability / reconciliation_unavailable` (exact parity).
+//! - `NEG-10e`: `DENY / 403 / policy` (`grant_aborted` -> `reauth_required`).
 //! - `NEG-13`: `FAIL_CLOSED / 503 / could_not_verify / unenforceable_constraint` (exact parity).
 //!
 //! ### Intentional Splits
@@ -47,9 +41,8 @@
 //!   `NEG-11` (`DENY / 401 / policy / revoked`).
 //! - `NEG-12` (Citadel) <-> `NEG-12a`, `NEG-12b` (bundle): seed fixture `NEG-12` matches `NEG-12a`
 //!   (`FAIL_CLOSED / 503 / availability / revocation_stale`, including failed refresh immutability).
-//! - `NEG-10d`, `NEG-10e` (bundle): `NEG-10d` (`action_conflict`, 409) corresponds to step 2 of
-//!   Citadel `NEG-10b` (`action_in_flight`, 409); `NEG-10e` (`reauth_required`, 403) corresponds
-//!   to Citadel `NEG-10c` (`grant_aborted`, 403).
+//! - `NEG-10d` (bundle): `NEG-10d` (`action_conflict`, 409 / policy) corresponds to step 2 of
+//!   Citadel `NEG-10b` (`action_in_flight`, 409 / policy).
 //!
 //! ### Bundle-Only IDs (not materialized as standalone seed fixtures)
 //! - `NEG-15` .. `NEG-17`: HTTP `WIMSE-Delegation-Chain` framing / duplicate header / JSON hygiene (400).
@@ -78,8 +71,9 @@ use super::{
     GrantClaims, Jwk, JwkSet, JwsProtectedHeader, StatusSnapshot, TrustAnchors,
     ERR_ACTION_IN_FLIGHT, ERR_AUDIENCE_MISMATCH, ERR_BROKEN_CHAIN, ERR_DEPTH_EXCEEDED,
     ERR_DPOP_ATH_MISMATCH, ERR_GRANT_EXPIRED, ERR_GRANT_REPLAYED, ERR_GRANT_REVOKED,
-    ERR_INVALID_DPOP_PROOF, ERR_OPERATION_IN_FLIGHT, ERR_REVOCATION_STALE, ERR_SCOPE_WIDENED,
-    ERR_SUBJECT_CONTINUITY, ERR_UNENFORCEABLE_CONSTRAINT, ERR_UNTRUSTED_ISSUER,
+    ERR_INVALID_DPOP_PROOF, ERR_OPERATION_IN_FLIGHT, ERR_RECONCILIATION_UNAVAILABLE,
+    ERR_REDELEGATION_DISALLOWED, ERR_REVOCATION_STALE, ERR_SCOPE_WIDENED,
+    ERR_UNENFORCEABLE_CONSTRAINT, ERR_UNTRUSTED_ISSUER,
 };
 
 pub const FIXTURE_NOW_UNIX: u64 = 1_780_000_000;
@@ -919,6 +913,8 @@ impl FixtureStatusSnapshot {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FixtureJtiSeed {
     pub records: Vec<FixtureJtiSeedRecord>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub reconciliation_unavailable: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1209,7 +1205,7 @@ fn build_2hop_valid(
     (vec![dt0_raw, dt1_raw.clone()], root_jti, leaf_jti, dt1_raw)
 }
 
-/// Generates all 22 seed JSON fixtures plus `emilia-stop-cases.json` under `fixtures_dir`.
+/// Generates all 23 seed JSON fixtures plus `emilia-stop-cases.json` under `fixtures_dir`.
 pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String> {
     let keys = DeterministicEs256Keys::load();
     let pos_dir = fixtures_dir.join("positive");
@@ -1421,7 +1417,7 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
                         expected: FixtureExpected {
                             decision: "HOLD_AMBIGUOUS".to_string(),
                             http_status: 409,
-                            outcome_class: "policy".to_string(),
+                            outcome_class: "availability".to_string(),
                             problem_type: Some(ERR_OPERATION_IN_FLIGHT.to_string()),
                             reason_code: Some("operation_in_flight".to_string()),
                             www_authenticate: None,
@@ -1606,12 +1602,11 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
         ));
     }
 
-    // 6. NEG-02: Depth limit exceeded / redelegation forbidden
+    // 6. NEG-02: Broken parent_hash chain link (403 Policy / chain_integrity_violation -> invalid_parent_hash)
     {
-        let mut dt0_c = root_claims("neg02-dt0", FIXTURE_NOW_UNIX);
-        dt0_c.allow_redelegation = false;
+        let dt0_c = root_claims("neg02-dt0", FIXTURE_NOW_UNIX);
         let dt0 = sign_grant(&dt0_c, &keys.tda_primary, "tda-primary-es256-01");
-        let dt1_c = child_claims(
+        let mut dt1_c = child_claims(
             &dt0_c,
             &dt0,
             "neg02-dt1",
@@ -1619,15 +1614,16 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
             Some(&keys.holder_primary_jkt),
             true,
         );
+        dt1_c.parent_hash = Some(hex::encode([0xAAu8; 32]));
         let dt1 = sign_grant(&dt1_c, &keys.tda_primary, "tda-primary-es256-01");
         let dpop = sign_dpop(&keys.holder_primary, &keys.holder_primary_jwk, "POST", TARGET_URI, &dt1, FIXTURE_NOW_UNIX, "dpop-neg02");
 
         fixtures.push((
-            neg_dir.join("NEG-02-depth-limit-exceeded.json"),
+            neg_dir.join("NEG-02-broken-parent-hash.json"),
             ConformanceFixture {
                 id: "NEG-02".to_string(),
-                title: "Redelegation attempted when parent forbids redelegation".to_string(),
-                section_ref: "Section 3.2".to_string(),
+                title: "Child parent_hash does not match SHA-256 of immediate parent grant".to_string(),
+                section_ref: "Section 2.2".to_string(),
                 binding: "HTTP/MCP + RFC 9449 DPoP ES256".to_string(),
                 now_unix: FIXTURE_NOW_UNIX,
                 trust_anchors: default_trust_anchors(&keys),
@@ -1635,6 +1631,69 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
                 jti_state: None,
                 request: req("op-neg02", Some(dpop), 100),
                 grant_chain: vec![dt0, dt1],
+                expected: FixtureExpected {
+                    decision: "DENY".to_string(),
+                    http_status: 403,
+                    outcome_class: "policy".to_string(),
+                    problem_type: Some(ERR_BROKEN_CHAIN.to_string()),
+                    reason_code: Some("chain_integrity_violation".to_string()),
+                    www_authenticate: None,
+                    hop_opaque: false,
+                    final_leaf_jti_state: Some("UNSEEN".to_string()),
+                    expected_dispatches: Some(0),
+                    expected_status_lookups: Some(0),
+                },
+                steps: Vec::new(),
+                notes: None,
+            },
+        ));
+    }
+
+    // 7. NEG-03: Depth limit exceeded (depth > max_depth -> 403 Policy / depth_exceeded)
+    {
+        let mut dt0_c = root_claims("neg03-dt0", FIXTURE_NOW_UNIX);
+        dt0_c.max_depth = 1;
+        dt0_c.allow_redelegation = true;
+        let dt0 = sign_grant(&dt0_c, &keys.tda_primary, "tda-primary-es256-01");
+
+        let mut dt1_c = child_claims(
+            &dt0_c,
+            &dt0,
+            "neg03-dt1",
+            ACTOR_PLANNER,
+            None,
+            true,
+        );
+        dt1_c.max_depth = 1;
+        dt1_c.allow_redelegation = true;
+        let dt1 = sign_grant(&dt1_c, &keys.tda_primary, "tda-primary-es256-01");
+
+        let mut dt2_c = child_claims(
+            &dt1_c,
+            &dt1,
+            "neg03-dt2",
+            ACTOR_EXECUTOR,
+            Some(&keys.holder_primary_jkt),
+            true,
+        );
+        dt2_c.max_depth = 1;
+        dt2_c.allow_redelegation = false;
+        let dt2 = sign_grant(&dt2_c, &keys.tda_primary, "tda-primary-es256-01");
+        let dpop = sign_dpop(&keys.holder_primary, &keys.holder_primary_jwk, "POST", TARGET_URI, &dt2, FIXTURE_NOW_UNIX, "dpop-neg03");
+
+        fixtures.push((
+            neg_dir.join("NEG-03-depth-limit-exceeded.json"),
+            ConformanceFixture {
+                id: "NEG-03".to_string(),
+                title: "Delegation chain depth exceeds max_depth limit".to_string(),
+                section_ref: "Section 2.2".to_string(),
+                binding: "HTTP/MCP + RFC 9449 DPoP ES256".to_string(),
+                now_unix: FIXTURE_NOW_UNIX,
+                trust_anchors: default_trust_anchors(&keys),
+                status_list: fresh_status(FIXTURE_NOW_UNIX),
+                jti_state: None,
+                request: req("op-neg03", Some(dpop), 100),
+                grant_chain: vec![dt0, dt1, dt2],
                 expected: FixtureExpected {
                     decision: "DENY".to_string(),
                     http_status: 403,
@@ -1653,58 +1712,12 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
         ));
     }
 
-    // 7. NEG-03: Broken parent_hash chain link
+    // 8. NEG-04: Redelegation attempted when parent forbids redelegation (403 Policy / redelegation_disallowed)
     {
-        let dt0_c = root_claims("neg03-dt0", FIXTURE_NOW_UNIX);
+        let mut dt0_c = root_claims("neg04-dt0", FIXTURE_NOW_UNIX);
+        dt0_c.allow_redelegation = false;
         let dt0 = sign_grant(&dt0_c, &keys.tda_primary, "tda-primary-es256-01");
-        let mut dt1_c = child_claims(
-            &dt0_c,
-            &dt0,
-            "neg03-dt1",
-            ACTOR_EXECUTOR,
-            Some(&keys.holder_primary_jkt),
-            true,
-        );
-        dt1_c.parent_hash = Some(hex::encode([0xAAu8; 32]));
-        let dt1 = sign_grant(&dt1_c, &keys.tda_primary, "tda-primary-es256-01");
-        let dpop = sign_dpop(&keys.holder_primary, &keys.holder_primary_jwk, "POST", TARGET_URI, &dt1, FIXTURE_NOW_UNIX, "dpop-neg03");
-
-        fixtures.push((
-            neg_dir.join("NEG-03-broken-parent-hash.json"),
-            ConformanceFixture {
-                id: "NEG-03".to_string(),
-                title: "Child parent_hash does not match SHA-256 of immediate parent grant".to_string(),
-                section_ref: "Section 3.2".to_string(),
-                binding: "HTTP/MCP + RFC 9449 DPoP ES256".to_string(),
-                now_unix: FIXTURE_NOW_UNIX,
-                trust_anchors: default_trust_anchors(&keys),
-                status_list: fresh_status(FIXTURE_NOW_UNIX),
-                jti_state: None,
-                request: req("op-neg03", Some(dpop), 100),
-                grant_chain: vec![dt0, dt1],
-                expected: FixtureExpected {
-                    decision: "DENY".to_string(),
-                    http_status: 401,
-                    outcome_class: "policy".to_string(),
-                    problem_type: Some(ERR_BROKEN_CHAIN.to_string()),
-                    reason_code: Some("chain_integrity_violation".to_string()),
-                    www_authenticate: Some(r#"DPoP error="invalid_token""#.to_string()),
-                    hop_opaque: false,
-                    final_leaf_jti_state: Some("UNSEEN".to_string()),
-                    expected_dispatches: Some(0),
-                    expected_status_lookups: Some(0),
-                },
-                steps: Vec::new(),
-                notes: None,
-            },
-        ));
-    }
-
-    // 8. NEG-04: DT_0.sub continuity violation
-    {
-        let dt0_c = root_claims("neg04-dt0", FIXTURE_NOW_UNIX);
-        let dt0 = sign_grant(&dt0_c, &keys.tda_primary, "tda-primary-es256-01");
-        let mut dt1_c = child_claims(
+        let dt1_c = child_claims(
             &dt0_c,
             &dt0,
             "neg04-dt1",
@@ -1712,16 +1725,15 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
             Some(&keys.holder_primary_jkt),
             true,
         );
-        dt1_c.sub = "urn:tenant-a:principal:mallory".to_string();
         let dt1 = sign_grant(&dt1_c, &keys.tda_primary, "tda-primary-es256-01");
         let dpop = sign_dpop(&keys.holder_primary, &keys.holder_primary_jwk, "POST", TARGET_URI, &dt1, FIXTURE_NOW_UNIX, "dpop-neg04");
 
         fixtures.push((
-            neg_dir.join("NEG-04-subject-continuity-violation.json"),
+            neg_dir.join("NEG-04-redelegation-disallowed.json"),
             ConformanceFixture {
                 id: "NEG-04".to_string(),
-                title: "Child sub mutates originating principal DT_0.sub".to_string(),
-                section_ref: "Section 3.1".to_string(),
+                title: "Redelegation attempted when parent forbids redelegation".to_string(),
+                section_ref: "Section 2.2".to_string(),
                 binding: "HTTP/MCP + RFC 9449 DPoP ES256".to_string(),
                 now_unix: FIXTURE_NOW_UNIX,
                 trust_anchors: default_trust_anchors(&keys),
@@ -1731,11 +1743,11 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
                 grant_chain: vec![dt0, dt1],
                 expected: FixtureExpected {
                     decision: "DENY".to_string(),
-                    http_status: 401,
+                    http_status: 403,
                     outcome_class: "policy".to_string(),
-                    problem_type: Some(ERR_SUBJECT_CONTINUITY.to_string()),
-                    reason_code: Some("subject_continuity_violation".to_string()),
-                    www_authenticate: Some(r#"DPoP error="invalid_token""#.to_string()),
+                    problem_type: Some(ERR_REDELEGATION_DISALLOWED.to_string()),
+                    reason_code: Some("redelegation_disallowed".to_string()),
+                    www_authenticate: None,
                     hop_opaque: false,
                     final_leaf_jti_state: Some("UNSEEN".to_string()),
                     expected_dispatches: Some(0),
@@ -2010,6 +2022,7 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
                         ancestor_jtis: vec![root_jti, leaf_jti],
                         reserved_amount: 500,
                     }],
+                    reconciliation_unavailable: false,
                 }),
                 request: req("op-neg10a-replay", Some(dpop), 500),
                 grant_chain: chain,
@@ -2064,13 +2077,14 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
                         ancestor_jtis: vec![root_jti, leaf_jti],
                         reserved_amount: 500,
                     }],
+                    reconciliation_unavailable: false,
                 }),
                 request: same_op_req.clone(),
                 grant_chain: chain,
                 expected: FixtureExpected {
                     decision: "HOLD_AMBIGUOUS".to_string(),
                     http_status: 409,
-                    outcome_class: "policy".to_string(),
+                    outcome_class: "availability".to_string(),
                     problem_type: Some(ERR_OPERATION_IN_FLIGHT.to_string()),
                     reason_code: Some("operation_in_flight".to_string()),
                     www_authenticate: None,
@@ -2089,7 +2103,7 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
                         expected: FixtureExpected {
                             decision: "HOLD_AMBIGUOUS".to_string(),
                             http_status: 409,
-                            outcome_class: "policy".to_string(),
+                            outcome_class: "availability".to_string(),
                             problem_type: Some(ERR_OPERATION_IN_FLIGHT.to_string()),
                             reason_code: Some("operation_in_flight".to_string()),
                             www_authenticate: None,
@@ -2124,15 +2138,68 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
         ));
     }
 
-    // 16. NEG-10c: Pre-dispatch halt reconciliation -> Aborted -> reuse rejected 403
+    // 16. NEG-10c: Unknown pre-dispatch / in-flight reconciliation unavailable -> 503 FAIL_CLOSED / availability
     {
         let (chain, root_jti, leaf_jti, leaf) = build_2hop_valid(&keys, "neg10c", true);
-        let dpop = sign_dpop(&keys.holder_primary, &keys.holder_primary_jwk, "POST", TARGET_URI, &leaf, FIXTURE_NOW_UNIX, "dpop-neg10c-reuse");
+        let dpop = sign_dpop(&keys.holder_primary, &keys.holder_primary_jwk, "POST", TARGET_URI, &leaf, FIXTURE_NOW_UNIX, "dpop-neg10c-reconcile");
 
         fixtures.push((
-            neg_dir.join("NEG-10c-pre-dispatch-halt-reconciliation.json"),
+            neg_dir.join("NEG-10c-reconciliation-unavailable.json"),
             ConformanceFixture {
                 id: "NEG-10c".to_string(),
+                title: "Unknown pre-dispatch reconciliation unavailable fails closed 503 while leaving leaf IN_FLIGHT".to_string(),
+                section_ref: "Section 3.4".to_string(),
+                binding: "HTTP/MCP + RFC 9449 DPoP ES256".to_string(),
+                now_unix: FIXTURE_NOW_UNIX,
+                trust_anchors: default_trust_anchors(&keys),
+                status_list: fresh_status(FIXTURE_NOW_UNIX),
+                jti_state: Some(FixtureJtiSeed {
+                    records: vec![FixtureJtiSeedRecord {
+                        jti: leaf_jti.clone(),
+                        operation_id: "op-neg10c-orig".to_string(),
+                        state: "IN_FLIGHT".to_string(),
+                        acquired_at_unix: Some(FIXTURE_NOW_UNIX - 10),
+                        lease_ttl_secs: Some(300),
+                        committed_at_unix: None,
+                        outcome_digest: None,
+                        aborted_at_unix: None,
+                        ambiguous: true,
+                        tenant_id: TENANT_ID.to_string(),
+                        root_sub: ROOT_SUB.to_string(),
+                        ancestor_jtis: vec![root_jti, leaf_jti],
+                        reserved_amount: 500,
+                    }],
+                    reconciliation_unavailable: true,
+                }),
+                request: req("op-neg10c-orig", Some(dpop), 500),
+                grant_chain: chain,
+                expected: FixtureExpected {
+                    decision: "FAIL_CLOSED".to_string(),
+                    http_status: 503,
+                    outcome_class: "availability".to_string(),
+                    problem_type: Some(ERR_RECONCILIATION_UNAVAILABLE.to_string()),
+                    reason_code: Some("reconciliation_unavailable".to_string()),
+                    www_authenticate: None,
+                    hop_opaque: false,
+                    final_leaf_jti_state: Some("IN_FLIGHT".to_string()),
+                    expected_dispatches: Some(0),
+                    expected_status_lookups: Some(1),
+                },
+                steps: Vec::new(),
+                notes: None,
+            },
+        ));
+    }
+
+    // 16b. NEG-10e: Pre-dispatch halt reconciliation -> confirmed ABORTED -> reuse rejected 403 (reauth_required)
+    {
+        let (chain, root_jti, leaf_jti, leaf) = build_2hop_valid(&keys, "neg10e", true);
+        let dpop = sign_dpop(&keys.holder_primary, &keys.holder_primary_jwk, "POST", TARGET_URI, &leaf, FIXTURE_NOW_UNIX, "dpop-neg10e-reuse");
+
+        fixtures.push((
+            neg_dir.join("NEG-10e-aborted-reauth-required.json"),
+            ConformanceFixture {
+                id: "NEG-10e".to_string(),
                 title: "Pre-dispatch halted grant reconciled to Aborted cannot be reused without fresh approval".to_string(),
                 section_ref: "Section 3.4".to_string(),
                 binding: "HTTP/MCP + RFC 9449 DPoP ES256".to_string(),
@@ -2142,7 +2209,7 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
                 jti_state: Some(FixtureJtiSeed {
                     records: vec![FixtureJtiSeedRecord {
                         jti: leaf_jti.clone(),
-                        operation_id: "op-neg10c-halted".to_string(),
+                        operation_id: "op-neg10e-halted".to_string(),
                         state: "ABORTED".to_string(),
                         acquired_at_unix: Some(FIXTURE_NOW_UNIX - 10),
                         lease_ttl_secs: Some(300),
@@ -2155,8 +2222,9 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
                         ancestor_jtis: vec![root_jti, leaf_jti],
                         reserved_amount: 500,
                     }],
+                    reconciliation_unavailable: false,
                 }),
-                request: req("op-neg10c-retry", Some(dpop), 500),
+                request: req("op-neg10e-retry", Some(dpop), 500),
                 grant_chain: chain,
                 expected: FixtureExpected {
                     decision: "DENY".to_string(),
@@ -2522,7 +2590,7 @@ pub fn generate_all_fixtures(fixtures_dir: &Path) -> Result<Vec<PathBuf>, String
         ));
     }
 
-    assert_eq!(fixtures.len(), 22, "must generate exactly 22 seed fixtures");
+    assert_eq!(fixtures.len(), 23, "must generate exactly 23 seed fixtures");
 
     let mut written = Vec::with_capacity(fixtures.len() + 1);
     for (path, fixture) in fixtures {

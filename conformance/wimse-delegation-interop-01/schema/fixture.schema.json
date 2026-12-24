@@ -105,6 +105,11 @@
       "description": "Optional pre-seeded JtiStateStore records before request evaluation.",
       "additionalProperties": false,
       "properties": {
+        "reconciliation_unavailable": {
+          "type": "boolean",
+          "default": false,
+          "description": "When true, retries against an IN_FLIGHT single-use grant fail closed with 503 reconciliation_unavailable (NEG-10c)."
+        },
         "records": {
           "type": "array",
           "items": {

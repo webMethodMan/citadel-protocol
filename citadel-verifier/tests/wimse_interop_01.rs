@@ -1,7 +1,7 @@
 //! Automated WIMSE Delegation Interop Profile 01 Conformance Suite & EMILIA / EZELL-001 Recovery Tests.
 //!
 //! Executes:
-//! 1. All 22 seed JSON fixtures in `conformance/wimse-delegation-interop-01/fixtures/` using `SoftwareOnlyAnchor`
+//! 1. All 23 seed JSON fixtures in `conformance/wimse-delegation-interop-01/fixtures/` using `SoftwareOnlyAnchor`
 //! 2. Concurrent `tokio` multi-worker recovery tests from EMILIA Protocol:
 //!    - `test_multi_worker_post_dispatch_lost_response`
 //!    - `test_multi_worker_pre_dispatch_halt_reconciliation`
@@ -31,7 +31,7 @@ use citadel_verifier::wimse::{
     GrantClaims, InMemoryJtiStore, JtiState, JtiStateStore, JwsProtectedHeader, OutcomeClass,
     ProviderOutcome, ReconciliationStatus, StatusSnapshot, StatusSnapshotProvider, TrustAnchors,
     VerificationError, ERR_ACTION_IN_FLIGHT, ERR_GRANT_REPLAYED, ERR_OPERATION_IN_FLIGHT,
-    ERR_SCOPE_WIDENED,
+    ERR_RECONCILIATION_UNAVAILABLE, ERR_SCOPE_WIDENED,
 };
 use sakshi_core::wimse::{
     DelegationConstraints, ExposureScopeKey, GlobalStopEvent, SoftwareOnlyAnchor, TdaPolicy,
@@ -219,6 +219,9 @@ fn seed_jti_store(fixture: &ConformanceFixture) -> InMemoryJtiStore {
                 other => panic!("unknown seeded jti_state '{}'", other),
             }
         }
+        if seed.reconciliation_unavailable {
+            store.set_reconciliation_unavailable(true);
+        }
     }
 
     store
@@ -356,7 +359,7 @@ fn assert_step_outcome(
 }
 
 // -----------------------------------------------------------------------------
-// 1. Automated Conformance Runner for All 22 Seed Fixtures
+// 1. Automated Conformance Runner for All 23 Seed Fixtures
 // -----------------------------------------------------------------------------
 
 #[test]
@@ -367,8 +370,8 @@ fn execute_all_wimse_interop_01_seed_fixtures() {
 
     assert_eq!(
         files.len(),
-        22,
-        "expected exactly 22 seed JSON fixtures in {}",
+        23,
+        "expected exactly 23 seed JSON fixtures in {}",
         fixtures_dir.display()
     );
 
@@ -1013,7 +1016,7 @@ async fn test_multi_worker_pre_dispatch_halt_reconciliation() {
                     0
                 );
 
-                // Reusing aborted grant must be denied (403 grant-replayed / NEG-10c)
+                // Reusing aborted grant must be denied (403 grant-replayed / NEG-10e)
                 let dpop2 = make_dpop_proof(&keys, &chain[1].raw_token, FIXTURE_NOW_UNIX + 6, "dpop-pre-a2");
                 let req2 = DelegationRequest {
                     http_method: "POST".to_string(),
@@ -1036,7 +1039,7 @@ async fn test_multi_worker_pre_dispatch_halt_reconciliation() {
                 .expect_err("aborted grant cannot be reused without fresh approval");
                 assert_eq!(err.http_status, 403);
                 assert_eq!(err.error_uri, Some(ERR_GRANT_REPLAYED));
-                assert_eq!(err.conformance_code, Some("NEG-10c"));
+                assert_eq!(err.conformance_code, Some("NEG-10e"));
             })
         };
 
@@ -1116,6 +1119,37 @@ async fn test_multi_worker_pre_dispatch_halt_reconciliation() {
 
         w1.await.unwrap();
         w2.await.unwrap();
+        assert_eq!(mailbox.count_for_jti(&leaf_jti), 0);
+
+        // Retrying while reconciliation is unavailable must fail closed 503 (NEG-10c)
+        // and leave leaf state IN_FLIGHT without dispatching.
+        store.set_reconciliation_unavailable(true);
+        let dpop_retry = make_dpop_proof(&keys, &chain[1].raw_token, FIXTURE_NOW_UNIX + 6, "dpop-pre-b2");
+        let req_retry = DelegationRequest {
+            http_method: "POST".to_string(),
+            target_uri: TARGET_URI.to_string(),
+            dpop_proof: Some(dpop_retry),
+            operation_id: "op-pre-b".to_string(),
+            required_scope: Some("payments:initiate".to_string()),
+            target_resource_id: None,
+            requested_amount: 4_000,
+        };
+        let err = verify_delegation_request(
+            &req_retry,
+            &chain,
+            &anchors,
+            &status,
+            store.as_ref(),
+            &SoftwareOnlyAnchor::new(),
+            FIXTURE_NOW_UNIX + 6,
+        )
+        .expect_err("reconciliation unavailable must fail closed 503");
+        assert_eq!(err.http_status, 503);
+        assert_eq!(err.outcome_class, OutcomeClass::Availability);
+        assert_eq!(err.reason_code, "reconciliation_unavailable");
+        assert_eq!(err.error_uri, Some(ERR_RECONCILIATION_UNAVAILABLE));
+        assert_eq!(err.conformance_code, Some("NEG-10c"));
+        assert!(matches!(store.get_state(&leaf_jti), JtiState::InFlight { .. }));
         assert_eq!(mailbox.count_for_jti(&leaf_jti), 0);
     }
 }
@@ -2162,11 +2196,11 @@ fn verify_interop_bundle_parity_on_shared_vectors() {
         );
     }
 
-    // Load all 22 seed fixtures and index by vector ID.
+    // Load all 23 seed fixtures and index by vector ID.
     let fixtures_dir = workspace_fixtures_dir();
     let mut files = Vec::new();
     collect_fixture_files(&fixtures_dir, &mut files);
-    assert_eq!(files.len(), 22, "expected 22 seed fixtures");
+    assert_eq!(files.len(), 23, "expected 23 seed fixtures");
 
     let mut fixtures_by_id: BTreeMap<String, ConformanceFixture> = BTreeMap::new();
     for path in files {
@@ -2188,7 +2222,7 @@ fn verify_interop_bundle_parity_on_shared_vectors() {
         "emilia-stop-cases.json must be retained"
     );
 
-    // Compute exact intersection of IDs present in both the 38-vector bundle and the 22 fixtures.
+    // Compute exact intersection of IDs present in both the 38-vector bundle and the 23 fixtures.
     let shared_ids: Vec<&str> = bundle
         .ids()
         .filter(|id| fixtures_by_id.contains_key(*id))
@@ -2197,9 +2231,14 @@ fn verify_interop_bundle_parity_on_shared_vectors() {
         shared_ids,
         vec![
             "NEG-01", "NEG-02", "NEG-03", "NEG-04", "NEG-05", "NEG-06", "NEG-07", "NEG-08",
-            "NEG-10a", "NEG-10b", "NEG-10c", "NEG-13", "POS-01", "POS-02", "POS-03", "POS-04",
+            "NEG-10a", "NEG-10b", "NEG-10c", "NEG-10e", "NEG-13", "POS-01", "POS-02", "POS-03",
+            "POS-04",
         ],
         "shared vector ID intersection changed unexpectedly"
+    );
+    assert!(
+        policy_map.deferred_overrides.is_empty(),
+        "expected zero deferred overrides in citadel-policy-map.json"
     );
 
     // Assert parity on EVERY shared vector ID, driven exclusively by `citadel-policy-map.json`.

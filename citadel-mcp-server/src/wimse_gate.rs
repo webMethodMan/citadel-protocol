@@ -798,9 +798,9 @@ fn classify_decision(err: &VerificationError) -> Decision {
 fn title_for_error(err: &VerificationError) -> &'static str {
     match err.conformance_code {
         Some("NEG-01") => "Delegation Attenuation Violation",
-        Some("NEG-02") => "Delegation Depth Limit Exceeded",
-        Some("NEG-03") => "Broken Delegation Chain Link",
-        Some("NEG-04") => "Delegation Subject or Boundary Violation",
+        Some("NEG-02") => "Broken Delegation Chain Link",
+        Some("NEG-03") => "Delegation Depth Limit Exceeded",
+        Some("NEG-04") => "Redelegation Disallowed",
         Some("NEG-05") => "Audience Mismatch",
         Some("NEG-06") => "Invalid DPoP Proof",
         Some("NEG-07") => "DPoP Access Token Hash Mismatch",
@@ -808,11 +808,15 @@ fn title_for_error(err: &VerificationError) -> &'static str {
         Some("NEG-09") => "Grant Expired or Not Yet Valid",
         Some("NEG-10a") => "Single-Use Grant Replayed",
         Some("NEG-10b") => "Single-Use Operation In Flight",
-        Some("NEG-10c") => "Aborted Single-Use Grant Cannot Be Reused",
+        Some("NEG-10c") => "Reconciliation Unavailable",
+        Some("NEG-10e") => "Aborted Single-Use Grant Cannot Be Reused",
         Some("NEG-11") => "Delegation Grant Revoked",
         Some("NEG-12") => "Revocation Status Unavailable or Stale",
         Some("NEG-13") => "Unenforceable Aggregate Constraint",
         _ => match err.reason_code {
+            "subject_continuity_violation" | "tda_boundary_violation" => {
+                "Delegation Subject or Boundary Violation"
+            }
             "hardware_anchor_failed" => "Hardware Root-of-Trust Verification Failed",
             "insufficient_scope" => "Insufficient Scope",
             "resource_not_allowed" => "Target Resource Not Allowed",

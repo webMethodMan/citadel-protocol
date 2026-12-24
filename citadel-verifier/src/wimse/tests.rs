@@ -424,6 +424,7 @@ fn dt0_sub_byte_for_byte_continuity_and_tda_boundary_enforced() {
     .unwrap_err();
     assert_eq!(err.http_status, 401);
     assert_eq!(err.reason_code, "subject_continuity_violation");
+    assert_eq!(err.conformance_code, None);
 }
 
 #[test]
@@ -963,10 +964,11 @@ fn neg10a_and_neg10b_in_flight_conflicts_and_reconcile_accepted_to_committed() {
     )
     .unwrap_err();
     assert_eq!(err_same_op.http_status, 409);
+    assert_eq!(err_same_op.outcome_class, OutcomeClass::Availability);
     assert_eq!(err_same_op.error_uri, Some(ERR_OPERATION_IN_FLIGHT));
     assert_eq!(err_same_op.conformance_code, Some("NEG-10b"));
 
-    // 3. New operation_id targeting SAME in-flight single-use action -> HTTP 409 action-in-flight (NEG-10b)
+    // 3. New operation_id targeting SAME in-flight single-use action -> HTTP 409 action-in-flight (NEG-10b / NEG-10d)
     let req_op2 = valid_request(&keys, leaf, NOW_DEC_31 + 2, "op-2");
     let err_new_op = verify_delegation_request(
         &req_op2,
@@ -979,6 +981,7 @@ fn neg10a_and_neg10b_in_flight_conflicts_and_reconcile_accepted_to_committed() {
     )
     .unwrap_err();
     assert_eq!(err_new_op.http_status, 409);
+    assert_eq!(err_new_op.outcome_class, OutcomeClass::Policy);
     assert_eq!(err_new_op.error_uri, Some(ERR_ACTION_IN_FLIGHT));
     assert_eq!(err_new_op.conformance_code, Some("NEG-10b"));
 
@@ -1072,6 +1075,28 @@ fn neg10c_lost_response_unconfirmed_stays_ambiguous_and_non_execution_aborts_req
     assert!(matches!(rec.state, JtiState::InFlight { .. }));
     assert_eq!(store.unresolved_in_flight().len(), 1);
 
+    // When provider reconciliation is unavailable, retry fails closed 503 reconciliation_unavailable (NEG-10c)
+    // and leaves the leaf grant IN_FLIGHT.
+    store.set_reconciliation_unavailable(true);
+    let req_reconcile_unavail = valid_request(&keys, leaf, NOW_DEC_31 + 74, "op-lost");
+    let err_reconcile = verify_delegation_request(
+        &req_reconcile_unavail,
+        &chain,
+        &anchors,
+        &StatusSnapshot::fresh(NOW_DEC_31 + 74),
+        &store,
+        &anchor,
+        NOW_DEC_31 + 74,
+    )
+    .unwrap_err();
+    assert_eq!(err_reconcile.http_status, 503);
+    assert_eq!(err_reconcile.outcome_class, OutcomeClass::Availability);
+    assert_eq!(err_reconcile.reason_code, "reconciliation_unavailable");
+    assert_eq!(err_reconcile.error_uri, Some(ERR_RECONCILIATION_UNAVAILABLE));
+    assert_eq!(err_reconcile.conformance_code, Some("NEG-10c"));
+    assert!(matches!(store.get_state("dt-2"), JtiState::InFlight { .. }));
+    store.set_reconciliation_unavailable(false);
+
     // Even AFTER lease expiry (now = NOW_DEC_31 + 75 > lease_expires), retry STILL gets 409 (no guessing!)
     let req_after_lease = valid_request(&keys, leaf, NOW_DEC_31 + 75, "op-lost");
     let err_still_open = verify_delegation_request(
@@ -1085,6 +1110,7 @@ fn neg10c_lost_response_unconfirmed_stays_ambiguous_and_non_execution_aborts_req
     )
     .unwrap_err();
     assert_eq!(err_still_open.http_status, 409);
+    assert_eq!(err_still_open.outcome_class, OutcomeClass::Availability);
     assert_eq!(err_still_open.error_uri, Some(ERR_OPERATION_IN_FLIGHT));
 
     // Provider later authoritatively confirms non-execution -> Aborted & exposure released
@@ -1112,7 +1138,7 @@ fn neg10c_lost_response_unconfirmed_stays_ambiguous_and_non_execution_aborts_req
         0
     );
 
-    // Reusing the aborted jti fails closed (requires fresh grant/approval)
+    // Reusing the aborted jti fails closed (requires fresh grant/approval -> NEG-10e)
     let req_reuse = valid_request(&keys, leaf, NOW_DEC_31 + 85, "op-fresh");
     let err_aborted = verify_delegation_request(
         &req_reuse,
@@ -1126,7 +1152,7 @@ fn neg10c_lost_response_unconfirmed_stays_ambiguous_and_non_execution_aborts_req
     .unwrap_err();
     assert_eq!(err_aborted.http_status, 403);
     assert_eq!(err_aborted.reason_code, "grant_aborted");
-    assert_eq!(err_aborted.conformance_code, Some("NEG-10c"));
+    assert_eq!(err_aborted.conformance_code, Some("NEG-10e"));
 }
 
 #[test]
@@ -1560,15 +1586,12 @@ fn citadel_policy_map_parses_cleanly_has_no_duplicate_keys_and_matches_bundle_id
         dup_err
     );
 
-    // Every deferred_overrides entry must reference a valid ID in bundles/vectors.json,
-    // declare status="deferred", and match the bundle's expected outcome.
-    for required_id in ["NEG-03", "NEG-04", "NEG-10b", "NEG-10c"] {
-        assert!(
-            policy_map.deferred_overrides.contains_key(required_id),
-            "required deferred override '{}' missing from citadel-policy-map.json",
-            required_id
-        );
-    }
+    // All previously deferred overrides (NEG-02, NEG-03, NEG-04, NEG-10b, NEG-10c) are resolved.
+    assert!(
+        policy_map.deferred_overrides.is_empty(),
+        "expected zero deferred overrides in citadel-policy-map.json, found {:?}",
+        policy_map.deferred_overrides.keys().collect::<Vec<_>>()
+    );
     for (id, ovr) in &policy_map.deferred_overrides {
         let bv = bundle.get(id).unwrap_or_else(|| {
             panic!(
