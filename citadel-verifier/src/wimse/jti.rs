@@ -151,6 +151,14 @@ pub enum JtiAcquireError {
         lease_expires_at_unix: u64,
         ambiguous: bool,
     },
+    #[error("reconciliation unavailable for in-flight grant '{jti}': {reason}")]
+    ReconciliationUnavailable {
+        jti: String,
+        operation_id: String,
+        acquired_at_unix: u64,
+        lease_expires_at_unix: u64,
+        reason: String,
+    },
     #[error("global Stop active since {triggered_at}: {reason}")]
     GlobalStopActive { reason: String, triggered_at: u64 },
     #[error("monthly exposure ceiling {limit} exceeded for {month:?}")]
@@ -275,6 +283,7 @@ struct InMemoryJtiStoreInner {
     op_to_jti: BTreeMap<String, String>,
     dpop_jtis: BTreeMap<String, u64>,
     exposure: ExposureTracker,
+    reconciliation_unavailable: bool,
 }
 
 /// Thread-safe in-memory [`JtiStateStore`] backed by `sakshi_core::wimse::ExposureTracker`
@@ -317,6 +326,21 @@ impl InMemoryJtiStore {
     pub fn with_dpop_replay_protection(mut self, enabled: bool) -> Self {
         self.dpop_replay_protection = enabled;
         self
+    }
+
+    /// Configures whether pre-dispatch/in-flight provider reconciliation is currently unavailable,
+    /// causing retries against an `InFlight` single-use grant to fail closed with HTTP 503
+    /// (`reconciliation_unavailable`, NEG-10c) while keeping the leaf grant `InFlight`.
+    pub fn with_reconciliation_unavailable(self, unavailable: bool) -> Self {
+        self.set_reconciliation_unavailable(unavailable);
+        self
+    }
+
+    /// Dynamically toggles provider reconciliation availability at runtime.
+    pub fn set_reconciliation_unavailable(&self, unavailable: bool) {
+        if let Ok(mut guard) = self.inner.lock() {
+            guard.reconciliation_unavailable = unavailable;
+        }
     }
 
     /// Convenience helper to settle a committed/in-flight grant directly via `reconcile_outcome`.
@@ -439,6 +463,17 @@ impl JtiStateStore for InMemoryJtiStore {
                     acquired_at_unix,
                     lease_expires_at_unix,
                 } => {
+                    // If reconciliation is unavailable while the grant is still IN_FLIGHT,
+                    // fail closed with 503 reconciliation_unavailable without mutating state (NEG-10c).
+                    if guard.reconciliation_unavailable {
+                        return Err(JtiAcquireError::ReconciliationUnavailable {
+                            jti: req.jti,
+                            operation_id: req.operation_id,
+                            acquired_at_unix: *acquired_at_unix,
+                            lease_expires_at_unix: *lease_expires_at_unix,
+                            reason: "provider reconciliation endpoint unavailable".to_string(),
+                        });
+                    }
                     // Whether lease is unexpired OR expired-but-unreconciled/ambiguous,
                     // NEVER duplicate execution or drop exposure until reconciled.
                     if existing.operation_id == req.operation_id {
@@ -472,6 +507,15 @@ impl JtiStateStore for InMemoryJtiStore {
                         acquired_at_unix,
                         lease_expires_at_unix,
                     } => {
+                        if guard.reconciliation_unavailable {
+                            return Err(JtiAcquireError::ReconciliationUnavailable {
+                                jti: existing_jti,
+                                operation_id: req.operation_id,
+                                acquired_at_unix: *acquired_at_unix,
+                                lease_expires_at_unix: *lease_expires_at_unix,
+                                reason: "provider reconciliation endpoint unavailable".to_string(),
+                            });
+                        }
                         return Err(JtiAcquireError::OperationInFlight {
                             jti: existing_jti,
                             operation_id: req.operation_id,

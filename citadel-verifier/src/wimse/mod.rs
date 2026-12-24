@@ -56,11 +56,13 @@ pub const ERR_SCOPE_WIDENED: &str = "urn:ietf:params:wimse:error:scope-widened";
 pub const ERR_SCOPE_ESCALATION: &str = ERR_SCOPE_WIDENED;
 /// WIMSE error URI for monotonic attenuation violations (NEG-01).
 pub const ERR_ATTENUATION_VIOLATION: &str = "urn:ietf:params:wimse:error:attenuation-violation";
-/// WIMSE error URI for delegation depth limit or redelegation prohibition (NEG-02).
-pub const ERR_DEPTH_EXCEEDED: &str = "urn:ietf:params:wimse:error:depth-exceeded";
-/// WIMSE error URI for broken parent_hash or chain integrity links (NEG-03).
+/// WIMSE error URI for broken parent_hash or chain integrity links (NEG-02).
 pub const ERR_BROKEN_CHAIN: &str = "urn:ietf:params:wimse:error:broken-chain";
-/// WIMSE error URI for DT_0.sub continuity or TDA boundary violations (NEG-04).
+/// WIMSE error URI for delegation depth limit exceeded (NEG-03).
+pub const ERR_DEPTH_EXCEEDED: &str = "urn:ietf:params:wimse:error:depth-exceeded";
+/// WIMSE error URI for redelegation attempted when parent forbids redelegation (NEG-04).
+pub const ERR_REDELEGATION_DISALLOWED: &str = "urn:ietf:params:wimse:error:redelegation-disallowed";
+/// WIMSE error URI for DT_0.sub continuity or TDA boundary violations (Citadel extension).
 pub const ERR_SUBJECT_CONTINUITY: &str = "urn:ietf:params:wimse:error:subject-continuity-violation";
 /// WIMSE error URI for target resource URI not authorized in leaf `aud` (NEG-05).
 pub const ERR_AUDIENCE_MISMATCH: &str = "urn:ietf:params:wimse:error:audience-mismatch";
@@ -76,8 +78,11 @@ pub const ERR_GRANT_EXPIRED: &str = "urn:ietf:params:wimse:error:grant-expired";
 pub const ERR_GRANT_REPLAYED: &str = "urn:ietf:params:wimse:error:grant-replayed";
 /// WIMSE error URI when retrying an already in-flight single-use grant with the same `operation_id` (NEG-10b).
 pub const ERR_OPERATION_IN_FLIGHT: &str = "urn:ietf:params:wimse:error:operation-in-flight";
-/// WIMSE error URI when a new `operation_id` targets an already in-flight single-use action (NEG-10b).
+/// WIMSE error URI when a new `operation_id` targets an already in-flight single-use action (NEG-10b / NEG-10d).
 pub const ERR_ACTION_IN_FLIGHT: &str = "urn:ietf:params:wimse:error:action-in-flight";
+/// WIMSE error URI when pre-dispatch or in-flight outcome reconciliation is unavailable (NEG-10c).
+pub const ERR_RECONCILIATION_UNAVAILABLE: &str =
+    "urn:ietf:params:wimse:error:reconciliation-unavailable";
 /// WIMSE error URI for confirmed revocation of any grant in the delegation chain (NEG-11).
 pub const ERR_GRANT_REVOKED: &str = "urn:ietf:params:wimse:error:grant-revoked";
 /// WIMSE error URI for stale or unavailable revocation status snapshot (NEG-12).
@@ -458,6 +463,7 @@ impl VerificationError {
     }
 
     fn conflict(
+        outcome_class: OutcomeClass,
         reason_code: &'static str,
         error_uri: &'static str,
         conformance_code: Option<&'static str>,
@@ -465,7 +471,7 @@ impl VerificationError {
     ) -> Self {
         Self {
             http_status: 409,
-            outcome_class: OutcomeClass::Policy,
+            outcome_class,
             reason_code,
             error_uri: Some(error_uri),
             www_authenticate: None,
@@ -1185,7 +1191,7 @@ fn map_core_chain_error(err: WimseError) -> VerificationError {
             "subject_continuity_violation",
             Some(ERR_SUBJECT_CONTINUITY),
             DPOP_INVALID_TOKEN_CHALLENGE,
-            Some("NEG-04"),
+            None,
             err.to_string(),
         ),
         WimseError::TenantContinuityViolation { .. }
@@ -1196,7 +1202,7 @@ fn map_core_chain_error(err: WimseError) -> VerificationError {
             "tda_boundary_violation",
             Some(ERR_SUBJECT_CONTINUITY),
             DPOP_INVALID_TOKEN_CHALLENGE,
-            Some("NEG-04"),
+            None,
             err.to_string(),
         ),
         WimseError::RootHasParentHash
@@ -1205,19 +1211,24 @@ fn map_core_chain_error(err: WimseError) -> VerificationError {
         | WimseError::DelegatorMismatch { .. }
         | WimseError::DuplicateTokenId { .. }
         | WimseError::MalformedToken { .. }
-        | WimseError::EmptyChain => VerificationError::unauthorized(
+        | WimseError::EmptyChain => VerificationError::forbidden(
             "chain_integrity_violation",
             Some(ERR_BROKEN_CHAIN),
-            DPOP_INVALID_TOKEN_CHALLENGE,
-            Some("NEG-03"),
+            Some("NEG-02"),
             err.to_string(),
         ),
-        WimseError::MaxDepthExceeded { .. }
-        | WimseError::RedelegationForbidden { .. }
-        | WimseError::InvalidDepth { .. } => VerificationError::forbidden(
-            "depth_exceeded",
-            Some(ERR_DEPTH_EXCEEDED),
-            Some("NEG-02"),
+        WimseError::MaxDepthExceeded { .. } | WimseError::InvalidDepth { .. } => {
+            VerificationError::forbidden(
+                "depth_exceeded",
+                Some(ERR_DEPTH_EXCEEDED),
+                Some("NEG-03"),
+                err.to_string(),
+            )
+        }
+        WimseError::RedelegationForbidden { .. } => VerificationError::forbidden(
+            "redelegation_disallowed",
+            Some(ERR_REDELEGATION_DISALLOWED),
+            Some("NEG-04"),
             err.to_string(),
         ),
         WimseError::ScopeEscalation { .. } => VerificationError::forbidden(
@@ -1272,19 +1283,28 @@ fn map_jti_acquire_error(err: JtiAcquireError) -> VerificationError {
         JtiAcquireError::GrantAborted { .. } => VerificationError::forbidden(
             "grant_aborted",
             Some(ERR_GRANT_REPLAYED),
-            Some("NEG-10c"),
+            Some("NEG-10e"),
             err.to_string(),
         ),
         JtiAcquireError::OperationInFlight { .. } => VerificationError::conflict(
+            OutcomeClass::Availability,
             "operation_in_flight",
             ERR_OPERATION_IN_FLIGHT,
             Some("NEG-10b"),
             err.to_string(),
         ),
         JtiAcquireError::ActionInFlight { .. } => VerificationError::conflict(
+            OutcomeClass::Policy,
             "action_in_flight",
             ERR_ACTION_IN_FLIGHT,
             Some("NEG-10b"),
+            err.to_string(),
+        ),
+        JtiAcquireError::ReconciliationUnavailable { .. } => VerificationError::service_unavailable(
+            OutcomeClass::Availability,
+            "reconciliation_unavailable",
+            Some(ERR_RECONCILIATION_UNAVAILABLE),
+            Some("NEG-10c"),
             err.to_string(),
         ),
         JtiAcquireError::GlobalStopActive { .. } => VerificationError::service_unavailable(
