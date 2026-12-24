@@ -4,6 +4,6 @@
   "bundle_sha256": "d8830f6d16100cba842512f56f705f88946e629bb7cbb1f52bc09065aaafb40c",
   "vector_count": 38,
   "pinned_ref": "draft-01",
-  "pinned_commit": null,
-  "schema_version": null
+  "pinned_commit": "5fc2cad4ee16e07ff63a3dbb87f5628dd1de1830",
+  "schema_version": "1.0"
 }
