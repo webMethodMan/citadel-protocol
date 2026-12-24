@@ -25,6 +25,9 @@ jobs:
       - name: Check Workspace
         run: cargo check --workspace
 
+      - name: Verify WIMSE Interop Bundle Manifest Lock
+        run: python3 conformance/wimse-delegation-interop-01/scripts/sync-bundle.py --verify
+
       - name: Run WIMSE Interop Conformance Suite
         run: cargo test -p citadel-verifier --test wimse_interop_01
 

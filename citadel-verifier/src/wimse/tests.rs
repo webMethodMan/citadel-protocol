@@ -1656,3 +1656,73 @@ fn citadel_policy_map_parses_cleanly_has_no_duplicate_keys_and_matches_bundle_id
         );
     }
 }
+
+#[test]
+fn interop_source_lock_verifies_bundle_and_rejects_mutation_or_duplicate_ids() {
+    let (lock, bundle) = conformance::verify_default_interop_bundle_lock()
+        .expect("interop-source.lock must match bundles/vectors.json SHA-256 and vector_count");
+
+    assert_eq!(
+        lock.source_repo,
+        "webMethodMan/wimse-delegation-interop-profile"
+    );
+    assert_eq!(lock.bundle_path, conformance::INTEROP_BUNDLE_RELATIVE_PATH);
+    assert_eq!(lock.vector_count, 38);
+    assert_eq!(bundle.len(), 38);
+    assert_eq!(lock.pinned_ref, "draft-01");
+
+    // Mutating vectors.json without updating interop-source.lock MUST fail loudly.
+    let bundle_path = conformance::default_interop_bundle_path();
+    let mut mutated_bytes = std::fs::read(&bundle_path).expect("read vectors.json bytes");
+    mutated_bytes.push(b' ');
+    let mutate_err = conformance::verify_interop_bundle_bytes_against_lock(
+        &lock,
+        &mutated_bytes,
+        "mutated-vectors.json",
+    )
+    .expect_err("mutated bundle bytes must fail SHA-256 lock verification");
+    assert!(
+        mutate_err.contains("SHA-256 mismatch"),
+        "expected SHA-256 mismatch error, got: {}",
+        mutate_err
+    );
+
+    // Duplicate vector ID MUST fail loudly even if the lockfile digest matches the mutated bytes.
+    let first_vec = bundle.vectors().first().expect("at least one vector");
+    let dup_bytes = serde_json::to_vec(&vec![first_vec.clone(), first_vec.clone()])
+        .expect("serialize duplicate vector bundle");
+    let dup_lock = conformance::InteropSourceLock {
+        bundle_sha256: conformance::compute_sha256_hex(&dup_bytes),
+        vector_count: 2,
+        ..lock.clone()
+    };
+    let dup_err = conformance::verify_interop_bundle_bytes_against_lock(
+        &dup_lock,
+        &dup_bytes,
+        "duplicate-id-vectors.json",
+    )
+    .expect_err("duplicate vector IDs must fail loudly");
+    assert!(
+        dup_err.contains("duplicate vector id"),
+        "expected duplicate vector id error, got: {}",
+        dup_err
+    );
+
+    // Mismatched vector_count MUST fail loudly even if the lockfile digest matches.
+    let raw_bytes = std::fs::read(&bundle_path).expect("read vectors.json bytes");
+    let wrong_count_lock = conformance::InteropSourceLock {
+        vector_count: lock.vector_count + 1,
+        ..lock
+    };
+    let count_err = conformance::verify_interop_bundle_bytes_against_lock(
+        &wrong_count_lock,
+        &raw_bytes,
+        "wrong-count-vectors.json",
+    )
+    .expect_err("vector_count mismatch must fail loudly");
+    assert!(
+        count_err.contains("vector_count mismatch"),
+        "expected vector_count mismatch error, got: {}",
+        count_err
+    );
+}

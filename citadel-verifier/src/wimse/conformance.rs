@@ -98,6 +98,10 @@ pub const TARGET_URI: &str = "https://payments.tenant-a.example/v1/transfers";
 pub const INTEROP_BUNDLE_RELATIVE_PATH: &str =
     "conformance/wimse-delegation-interop-01/bundles/vectors.json";
 
+/// Pinned interop bundle source manifest lockfile path relative to the workspace root.
+pub const INTEROP_SOURCE_LOCK_RELATIVE_PATH: &str =
+    "conformance/wimse-delegation-interop-01/interop-source.lock";
+
 /// Citadel WIMSE policy overlay config path relative to the workspace root.
 pub const POLICY_MAP_RELATIVE_PATH: &str =
     "conformance/wimse-delegation-interop-01/overlays/citadel-policy-map.json";
@@ -219,20 +223,29 @@ pub fn default_interop_bundle_path() -> PathBuf {
     manifest_dir.join(INTEROP_BUNDLE_RELATIVE_PATH)
 }
 
-/// Loads and indexes an interop bundle JSON file from an explicit path.
-pub fn load_interop_bundle_from(path: &Path) -> Result<InteropBundle, String> {
-    let raw = fs::read_to_string(path)
-        .map_err(|e| format!("failed to read interop bundle {}: {}", path.display(), e))?;
-    let vectors: Vec<InteropBundleVector> = serde_json::from_str(&raw)
-        .map_err(|e| format!("failed to parse interop bundle {}: {}", path.display(), e))?;
+/// Computes the lowercase hexadecimal SHA-256 digest of `bytes` using `ring`.
+pub fn compute_sha256_hex(bytes: &[u8]) -> String {
+    let digest = ring::digest::digest(&ring::digest::SHA256, bytes);
+    hex::encode(digest.as_ref())
+}
+
+/// Parses and indexes an interop bundle from raw JSON bytes, failing loudly on duplicate or empty vector IDs.
+pub fn parse_interop_bundle_bytes(raw: &[u8], source_label: &str) -> Result<InteropBundle, String> {
+    let vectors: Vec<InteropBundleVector> = serde_json::from_slice(raw)
+        .map_err(|e| format!("failed to parse interop bundle {}: {}", source_label, e))?;
 
     let mut by_id = BTreeMap::new();
     for (idx, vec_entry) in vectors.iter().enumerate() {
+        if vec_entry.id.trim().is_empty() {
+            return Err(format!(
+                "empty vector id at index {} in interop bundle {}",
+                idx, source_label
+            ));
+        }
         if by_id.insert(vec_entry.id.clone(), idx).is_some() {
             return Err(format!(
                 "duplicate vector id '{}' in interop bundle {}",
-                vec_entry.id,
-                path.display()
+                vec_entry.id, source_label
             ));
         }
     }
@@ -240,11 +253,171 @@ pub fn load_interop_bundle_from(path: &Path) -> Result<InteropBundle, String> {
     Ok(InteropBundle { vectors, by_id })
 }
 
+/// Loads and indexes an interop bundle JSON file from an explicit path.
+pub fn load_interop_bundle_from(path: &Path) -> Result<InteropBundle, String> {
+    let raw = fs::read(path)
+        .map_err(|e| format!("failed to read interop bundle {}: {}", path.display(), e))?;
+    parse_interop_bundle_bytes(&raw, &path.display().to_string())
+}
+
 /// Dynamically loads the 38-vector interop bundle from
 /// `conformance/wimse-delegation-interop-01/bundles/vectors.json` relative to the workspace root.
 pub fn load_interop_bundle_vectors() -> Result<InteropBundle, String> {
     let path = default_interop_bundle_path();
     load_interop_bundle_from(&path)
+}
+
+// -----------------------------------------------------------------------------
+// Pinned Interop Source Manifest Lock (`interop-source.lock`)
+// -----------------------------------------------------------------------------
+
+/// Pinned provenance and integrity manifest for `bundles/vectors.json`, stored at
+/// `conformance/wimse-delegation-interop-01/interop-source.lock`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct InteropSourceLock {
+    pub source_repo: String,
+    pub bundle_path: String,
+    pub bundle_sha256: String,
+    pub vector_count: usize,
+    pub pinned_ref: String,
+    #[serde(default)]
+    pub pinned_commit: Option<String>,
+    #[serde(default)]
+    pub schema_version: Option<String>,
+}
+
+/// Resolves the canonical path to `conformance/wimse-delegation-interop-01/interop-source.lock`
+/// starting from `CARGO_MANIFEST_DIR` and walking up to the workspace root.
+pub fn default_interop_source_lock_path() -> PathBuf {
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let workspace_candidate = manifest_dir
+        .parent()
+        .map(|p| p.join(INTEROP_SOURCE_LOCK_RELATIVE_PATH));
+    if let Some(path) = workspace_candidate {
+        if path.exists() {
+            return path;
+        }
+    }
+    manifest_dir.join(INTEROP_SOURCE_LOCK_RELATIVE_PATH)
+}
+
+/// Parses and validates an `interop-source.lock` JSON payload, rejecting duplicate keys and
+/// malformed SHA-256 digests.
+pub fn parse_interop_source_lock_json(raw: &str) -> Result<InteropSourceLock, String> {
+    let mut de = serde_json::Deserializer::from_str(raw);
+    serde::de::DeserializeSeed::deserialize(RejectDuplicateKeys, &mut de)
+        .map_err(|e| format!("invalid interop-source.lock JSON: {}", e))?;
+    de.end()
+        .map_err(|e| format!("trailing characters in interop-source.lock JSON: {}", e))?;
+
+    let lock: InteropSourceLock = serde_json::from_str(raw)
+        .map_err(|e| format!("failed to deserialize interop-source.lock JSON: {}", e))?;
+
+    if lock.source_repo.trim().is_empty() {
+        return Err("interop-source.lock field 'source_repo' must not be empty".to_string());
+    }
+    if lock.bundle_path.trim().is_empty() {
+        return Err("interop-source.lock field 'bundle_path' must not be empty".to_string());
+    }
+    if lock.pinned_ref.trim().is_empty() {
+        return Err("interop-source.lock field 'pinned_ref' must not be empty".to_string());
+    }
+    if lock.bundle_sha256.len() != 64
+        || !lock
+            .bundle_sha256
+            .bytes()
+            .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+    {
+        return Err(format!(
+            "interop-source.lock field 'bundle_sha256' must be 64 lowercase hex characters, got '{}'",
+            lock.bundle_sha256
+        ));
+    }
+
+    Ok(lock)
+}
+
+/// Loads and validates `interop-source.lock` from an explicit path.
+pub fn load_interop_source_lock_from(path: &Path) -> Result<InteropSourceLock, String> {
+    let raw = fs::read_to_string(path)
+        .map_err(|e| format!("failed to read interop-source.lock {}: {}", path.display(), e))?;
+    parse_interop_source_lock_json(&raw)
+        .map_err(|e| format!("failed to parse interop-source.lock {}: {}", path.display(), e))
+}
+
+/// Loads the workspace `conformance/wimse-delegation-interop-01/interop-source.lock`.
+pub fn load_interop_source_lock() -> Result<InteropSourceLock, String> {
+    let path = default_interop_source_lock_path();
+    load_interop_source_lock_from(&path)
+}
+
+/// Verifies raw interop bundle bytes against a parsed [`InteropSourceLock`], checking exact
+/// SHA-256 digest match, absence of duplicate vector IDs, and exact `vector_count` parity.
+pub fn verify_interop_bundle_bytes_against_lock(
+    lock: &InteropSourceLock,
+    raw_bytes: &[u8],
+    source_label: &str,
+) -> Result<InteropBundle, String> {
+    let actual_sha256 = compute_sha256_hex(raw_bytes);
+    if actual_sha256 != lock.bundle_sha256 {
+        return Err(format!(
+            "interop bundle SHA-256 mismatch for {}: expected {} (from interop-source.lock), computed {}. Update interop-source.lock via sync-bundle.py if the bundle change is intentional.",
+            source_label, lock.bundle_sha256, actual_sha256
+        ));
+    }
+
+    let bundle = parse_interop_bundle_bytes(raw_bytes, source_label)?;
+    if bundle.len() != lock.vector_count {
+        return Err(format!(
+            "interop bundle vector_count mismatch for {}: expected {} (from interop-source.lock), parsed {}",
+            source_label,
+            lock.vector_count,
+            bundle.len()
+        ));
+    }
+
+    Ok(bundle)
+}
+
+/// Loads `lock_path`, resolves its `bundle_path` relative to `workspace_root`, and verifies
+/// exact SHA-256 digest, unique vector IDs, and `vector_count` match.
+pub fn verify_interop_bundle_against_lock(
+    lock_path: &Path,
+    workspace_root: &Path,
+) -> Result<(InteropSourceLock, InteropBundle), String> {
+    let lock = load_interop_source_lock_from(lock_path)?;
+    let rel = Path::new(&lock.bundle_path);
+    if rel.is_absolute()
+        || rel
+            .components()
+            .any(|c| matches!(c, std::path::Component::ParentDir))
+    {
+        return Err(format!(
+            "interop-source.lock bundle_path '{}' must be a safe workspace-relative path",
+            lock.bundle_path
+        ));
+    }
+
+    let bundle_path = workspace_root.join(rel);
+    let raw_bytes = fs::read(&bundle_path)
+        .map_err(|e| format!("failed to read interop bundle {}: {}", bundle_path.display(), e))?;
+    let bundle = verify_interop_bundle_bytes_against_lock(
+        &lock,
+        &raw_bytes,
+        &bundle_path.display().to_string(),
+    )?;
+    Ok((lock, bundle))
+}
+
+/// Verifies the workspace's default `interop-source.lock` against `bundles/vectors.json`.
+pub fn verify_default_interop_bundle_lock() -> Result<(InteropSourceLock, InteropBundle), String> {
+    let lock_path = default_interop_source_lock_path();
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let workspace_root = manifest_dir
+        .parent()
+        .filter(|p| p.join(INTEROP_SOURCE_LOCK_RELATIVE_PATH).exists())
+        .unwrap_or(&manifest_dir);
+    verify_interop_bundle_against_lock(&lock_path, workspace_root)
 }
 
 // -----------------------------------------------------------------------------
