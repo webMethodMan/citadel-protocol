@@ -279,6 +279,9 @@ The following diagram illustrates how the Citadel Protocol functions as an Airlo
 
 This project is in Milestone v0.1.0. All sensitive tool calls MUST pass pre-execution admission and be notarized via the `verify_and_gate` function to ensure technical integrity and hardware-rooted trust.
 
+## Companion Preprint
+For the architectural rationale and gap analysis behind this repository, see *Why Agentic Governance Fails at the Seam* (DOI: [10.5281/zenodo.25639373](https://doi.org/10.5281/zenodo.25639373)).
+
 ## Research and Academic Citations
 
 The Citadel Protocol is the formal reference implementation of a dual-stack architecture for hardware-enforced agentic governance. For the deep-dive theoretical models, ontologies, and cryptographic foundations, refer to the following published research:
