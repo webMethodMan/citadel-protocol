@@ -1,6 +1,6 @@
 # The Citadel Protocol — Reference Architecture for Hardware-Enforced Agentic Governance
 
-[! [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25639373.svg)](https://doi.org/10.5281/zenodo.25639373)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25639373.svg)](https://doi.org/10.5281/zenodo.25639373)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0006--4109--4033-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0006-4109-4033)
 
 In an era of autonomous agents, the Citadel Protocol acts as a deterministic gatekeeper — a Silicon Airlock and pre-execution Policy Enforcement Point (PEP) for AI agents interacting with legacy systems. Intents are validated against WIMSE delegation chains, single-use replay guards, and optional Trusted Execution Environment (TEE) hardware roots of trust before any downstream execution occurs.
