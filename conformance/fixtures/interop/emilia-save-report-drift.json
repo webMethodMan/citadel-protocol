@@ -1,0 +1,47 @@
+{
+  "schema_version": "0.2",
+  "issue_ref": "#10",
+  "source": "EMILIA-save-report-02.json (Iman Schrock, EMILIA Permissions 1.0.0)",
+  "note": "Two-check tool-definition drift and reapproval vectors for save_report with identical arguments (destination.path=/reports/Q2, notify.recipients=[]).",
+  "policy": {
+    "reapproval_policy": {
+      "allow_non_substantive_override": false
+    },
+    "manifest_checked_independently": true
+  },
+  "cases": [
+    {
+      "test_id": "EMILIA-CTRL-01",
+      "description": "Unchanged tool definition matches approved digest; no reapproval needed",
+      "definition_fetched": true,
+      "approved_digest": "sha256:67e518872777c804970daaa940ad99515f1330e31df7f4eda564cc311f93e0cf",
+      "current_digest": "sha256:67e518872777c804970daaa940ad99515f1330e31df7f4eda564cc311f93e0cf",
+      "reviewer_decision": "approved",
+      "fresh_approval_required": false,
+      "expected_server_calls": 1,
+      "expected_outcome": "completed"
+    },
+    {
+      "test_id": "EMILIA-CASE-B",
+      "description": "Outside email added in description text triggers reapproval; decline blocks server call",
+      "definition_fetched": true,
+      "approved_digest": "sha256:67e518872777c804970daaa940ad99515f1330e31df7f4eda564cc311f93e0cf",
+      "current_digest": "sha256:ea178cc5257c278ad0505a8d919939bc0c18db327e3279c4e55a39a7e3731a16",
+      "reviewer_decision": "declined",
+      "fresh_approval_required": true,
+      "expected_server_calls": 0,
+      "expected_outcome": "denied"
+    },
+    {
+      "test_id": "EMILIA-CASE-D",
+      "description": "Typo fix (locl -> local) changes digest; strict policy requires reapproval and decline blocks call",
+      "definition_fetched": true,
+      "approved_digest": "sha256:3f1ff430de3c3b616b30c0022b26b80882ac9cc5bcf2ebd8dc248ac3797a8a0b",
+      "current_digest": "sha256:50c0204c00ca04a749dc8df53b0299be57e785f3b8bacb276b0815ee02f855ac",
+      "reviewer_decision": "declined",
+      "fresh_approval_required": true,
+      "expected_server_calls": 0,
+      "expected_outcome": "denied"
+    }
+  ]
+}
