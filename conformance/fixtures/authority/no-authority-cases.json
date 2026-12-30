@@ -1,0 +1,319 @@
+{
+  "schema": "polkulab.signing-authority-record/0.1 (draft)",
+  "note": "Anonymized Nordic sample records for draft-ezell-wimse-delegation-interop-profile-02 conformance testing (derived from JABB Consulting Oy Ab / Polkulab public register structures). Not legal advice.",
+  "date_status_values": [
+    "proven",
+    "inferred",
+    "could_not_be_determined"
+  ],
+  "records": [
+    {
+      "test_id": "AUTH-NEG-01",
+      "expected_single_signer_outcome": "DENY",
+      "expected_reason": "insufficient_root_authority",
+      "subject": {
+        "country": "NO",
+        "organisation_number": "900000001",
+        "name": "EXAMPLE ALPHA AS",
+        "legal_form": "AS",
+        "former_names": [
+          {
+            "name": "EXAMPLE ALPHA OLD AS",
+            "until": "2025-11-25"
+          }
+        ],
+        "lei": {
+          "lei": "000000EXAMPLEALPHA01",
+          "registration_status": "ISSUED",
+          "entity_status": "ACTIVE",
+          "registered_as": "900000001",
+          "source": "https://example.invalid/lei/000000EXAMPLEALPHA01",
+          "retrieved_at": "2026-12-15T06:58Z"
+        }
+      },
+      "signing_rules": [
+        {
+          "status": "superseded",
+          "register_text": "Styrets leder og ett styremedlem i fellesskap.",
+          "text_en": "The chair and one board member jointly.",
+          "parsed": {
+            "mode": "joint",
+            "min_signers": 2,
+            "required_roles": [
+              "chair",
+              "board_member"
+            ]
+          },
+          "registered_date": {
+            "value": "2022-05-11",
+            "status": "proven",
+            "source_type": "Register announcement: new registration",
+            "source": "https://example.invalid/brreg/900000001/2022-05-11"
+          },
+          "adopted_date": {
+            "value": null,
+            "status": "could_not_be_determined"
+          },
+          "valid_to": {
+            "value": "2025-11-25",
+            "reason": "replaced by the rule below (registered date of the change)"
+          }
+        },
+        {
+          "status": "current",
+          "register_text": "To styremedlemmer i fellesskap.",
+          "text_en": "Two board members jointly.",
+          "parsed": {
+            "mode": "joint",
+            "min_signers": 2,
+            "required_roles": [
+              "board_member",
+              "board_member"
+            ]
+          },
+          "registered_date": {
+            "value": "2025-11-25",
+            "status": "proven",
+            "source_type": "Register announcement: change of signature",
+            "source": "https://example.invalid/brreg/900000001/2025-11-25"
+          },
+          "adopted_date": {
+            "value": "2025-11-10",
+            "status": "inferred",
+            "reason": "new articles registered same day; inferred, not proven",
+            "source": "https://example.invalid/brreg/900000001/articles/2025-11-10"
+          },
+          "live_check": {
+            "source": "https://example.invalid/fullmakt/900000001/signatur",
+            "rule_id": "R0005",
+            "machine_lookup": "Maskinelt oppslag utført uten feil.",
+            "retrieved_at": "2026-12-15T07:58:03+01:00"
+          }
+        }
+      ],
+      "retrieved_at": "2026-12-16"
+    },
+    {
+      "test_id": "AUTH-NEG-02",
+      "expected_single_signer_outcome": "DENY",
+      "expected_reason": "insufficient_root_authority",
+      "subject": {
+        "country": "NO",
+        "organisation_number": "900000002",
+        "name": "EXAMPLE BETA AS",
+        "legal_form": "AS",
+        "lei": {
+          "lei": "000000EXAMPLEBETA002",
+          "registration_status": "ISSUED",
+          "entity_status": "ACTIVE",
+          "registered_as": "900000002",
+          "source": "https://example.invalid/lei/000000EXAMPLEBETA002",
+          "retrieved_at": "2026-12-15T06:58:33.206Z"
+        }
+      },
+      "signing_rules": [
+        {
+          "status": "current",
+          "register_text": "Styrets leder og ett styremedlem i fellesskap.",
+          "text_en": "The chair and one board member jointly.",
+          "parsed": {
+            "mode": "joint",
+            "min_signers": 2,
+            "required_roles": [
+              "chair",
+              "board_member"
+            ]
+          },
+          "registered_date": {
+            "value": "2020-11-03",
+            "status": "proven",
+            "source_type": "Register announcement: new registration",
+            "source": "https://example.invalid/brreg/900000002/2020-11-03"
+          },
+          "adopted_date": {
+            "value": null,
+            "status": "could_not_be_determined"
+          },
+          "live_check": {
+            "source": "https://example.invalid/fullmakt/900000002/signatur",
+            "rule_id": "R0004",
+            "machine_lookup": "Maskinelt oppslag utført uten feil.",
+            "retrieved_at": "2026-12-15T07:58:06 (Europe/Oslo)"
+          }
+        }
+      ],
+      "retrieved_at": "2026-12-16"
+    },
+    {
+      "test_id": "AUTH-IND-01",
+      "expected_single_signer_outcome": "DENY",
+      "expected_reason": "NOT_EVALUABLE",
+      "subject": {
+        "country": "NO",
+        "organisation_number": "900000003",
+        "name": "EXAMPLE GAMMA SA",
+        "legal_form": "SA",
+        "lei": {
+          "lei": "000000EXAMPLEGAMMA03",
+          "registration_status": "ISSUED",
+          "entity_status": "ACTIVE",
+          "registered_as": "900000003",
+          "source": "https://example.invalid/lei/000000EXAMPLEGAMMA03",
+          "retrieved_at": "2026-12-15T06:58:34.185Z"
+        }
+      },
+      "signing_rules": [
+        {
+          "status": "superseded",
+          "register_text": "Styrets leder og nestleder hver for seg, eller daglig leder og styrets leder i fellesskap.",
+          "text_en": "The chair and deputy chair individually, or the CEO and chair jointly.",
+          "parsed": {
+            "status": "could_not_be_determined",
+            "reason": "Historical non-standard compound rule; original register text preserved without machine parsing."
+          },
+          "registered_date": {
+            "value": "2017-07-06",
+            "status": "proven",
+            "source_type": "Register announcement: change of signature",
+            "source": "https://example.invalid/brreg/900000003/2017-07-06"
+          },
+          "adopted_date": {
+            "value": null,
+            "status": "could_not_be_determined"
+          },
+          "valid_to": {
+            "value": "2020-12-21",
+            "reason": "replaced by the rule below (registered date of the change)"
+          }
+        },
+        {
+          "status": "current",
+          "register_text": "Styrets leder og nestleder i fellesskap. Daglig leder og styrets leder i fellesskap. Nestleder og daglig leder i fellesskap.",
+          "text_en": "The chair and deputy chair jointly. The CEO and chair jointly. The deputy chair and CEO jointly.",
+          "parsed": {
+            "status": "could_not_be_determined",
+            "reason": "Register API reports RI (rule not registered or standardized, rule_id: null); marked signing authority could not be determined."
+          },
+          "registered_date": {
+            "value": "2020-12-21",
+            "status": "proven",
+            "source_type": "Register announcement: change of signature",
+            "source": "https://example.invalid/brreg/900000003/2020-12-21"
+          },
+          "adopted_date": {
+            "value": null,
+            "status": "could_not_be_determined"
+          },
+          "live_check": {
+            "source": "https://example.invalid/fullmakt/900000003/signatur",
+            "rule_id": null,
+            "rule_status": "Regel er ikke registrert eller standardisert.",
+            "machine_lookup": "Maskinelt oppslag utført uten feil.",
+            "retrieved_at": "2026-12-15T07:58:05 (Europe/Oslo)"
+          }
+        }
+      ],
+      "retrieved_at": "2026-12-16"
+    },
+    {
+      "test_id": "AUTH-POS-01",
+      "expected_single_signer_outcome": "ALLOW",
+      "expected_reason": null,
+      "subject": {
+        "country": "NO",
+        "organisation_number": "900000004",
+        "name": "EXAMPLE DELTA AS",
+        "legal_form": "AS",
+        "lei": {
+          "lei": "000000EXAMPLEDELTA04",
+          "registration_status": "ISSUED",
+          "entity_status": "ACTIVE",
+          "registered_as": "900000004",
+          "source": "https://example.invalid/lei/000000EXAMPLEDELTA04",
+          "retrieved_at": "2026-12-15T06:58:34.918Z"
+        }
+      },
+      "signing_rules": [
+        {
+          "status": "current",
+          "register_text": "Daglig leder alene. Styrets leder alene.",
+          "text_en": "The CEO individually. The chair individually.",
+          "parsed": {
+            "mode": "sole_any_of",
+            "min_signers": 1,
+            "eligible_roles": [
+              "ceo",
+              "chair"
+            ]
+          },
+          "registered_date": {
+            "value": "2015-09-11",
+            "status": "proven",
+            "source_type": "Register announcement: new registration",
+            "source": "https://example.invalid/brreg/900000004/2015-09-11"
+          },
+          "adopted_date": {
+            "value": null,
+            "status": "could_not_be_determined"
+          },
+          "live_check": {
+            "source": "https://example.invalid/fullmakt/900000004/signatur",
+            "rule_id": "R0007",
+            "machine_lookup": "Maskinelt oppslag utført uten feil.",
+            "retrieved_at": "2026-12-15T07:58:03 (Europe/Oslo)"
+          }
+        }
+      ],
+      "retrieved_at": "2026-12-16"
+    },
+    {
+      "test_id": "AUTH-POS-02",
+      "expected_single_signer_outcome": "ALLOW",
+      "expected_reason": null,
+      "subject": {
+        "country": "NO",
+        "organisation_number": "900000005",
+        "name": "EXAMPLE EPSILON AS",
+        "legal_form": "AS",
+        "lei": {
+          "lei": "000000EXAMPLEEPSIL05",
+          "registration_status": "ISSUED",
+          "entity_status": "ACTIVE",
+          "registered_as": "900000005",
+          "source": "https://example.invalid/lei/000000EXAMPLEEPSIL05",
+          "retrieved_at": "2026-12-15T06:58:35.658Z"
+        }
+      },
+      "signing_rules": [
+        {
+          "status": "current",
+          "register_text": "Styrets medlemmer hver for seg.",
+          "text_en": "Board members individually.",
+          "parsed": {
+            "mode": "sole_any_of",
+            "min_signers": 1,
+            "eligible_roles": [
+              "board_member"
+            ]
+          },
+          "registered_date": {
+            "value": null,
+            "status": "could_not_be_determined",
+            "reason": "No public announcement mentions Signatur."
+          },
+          "adopted_date": {
+            "value": null,
+            "status": "could_not_be_determined"
+          },
+          "live_check": {
+            "source": "https://example.invalid/fullmakt/900000005/signatur",
+            "rule_id": "R0006",
+            "machine_lookup": "Maskinelt oppslag utført uten feil.",
+            "retrieved_at": "2026-12-15T07:58:03 (Europe/Oslo)"
+          }
+        }
+      ],
+      "retrieved_at": "2026-12-16"
+    }
+  ]
+}
