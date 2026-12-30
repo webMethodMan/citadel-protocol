@@ -1,0 +1,51 @@
+{
+  "schema_version": "0.2",
+  "note": "Conformance vectors for mapping metadata (mapping_id, mapping_version, mapping_source) and fail-closed silent-failure prevention (#12/#13).",
+  "cases": [
+    {
+      "test_id": "MAP-POS-01",
+      "description": "Explicit manifest with complete mapping_id, mapping_version, and mapping_source is allowed",
+      "mapping_id": "mcp.save_report.v1",
+      "mapping_version": "1.0.0",
+      "mapping_source": "explicit_manifest",
+      "expected_outcome": "ALLOW",
+      "expected_reason": null
+    },
+    {
+      "test_id": "MAP-NEG-01",
+      "description": "Missing mapping_id must fail closed",
+      "mapping_id": null,
+      "mapping_version": "1.0.0",
+      "mapping_source": "explicit_manifest",
+      "expected_outcome": "DENY",
+      "expected_reason": "missing_mapping_metadata"
+    },
+    {
+      "test_id": "MAP-NEG-02",
+      "description": "Missing mapping_version must fail closed",
+      "mapping_id": "mcp.save_report.v1",
+      "mapping_version": null,
+      "mapping_source": "explicit_manifest",
+      "expected_outcome": "DENY",
+      "expected_reason": "missing_mapping_metadata"
+    },
+    {
+      "test_id": "MAP-NEG-03",
+      "description": "Empty mapping_id or mapping_version must fail closed",
+      "mapping_id": "   ",
+      "mapping_version": "1.0.0",
+      "mapping_source": "explicit_manifest",
+      "expected_outcome": "DENY",
+      "expected_reason": "invalid_mapping_metadata"
+    },
+    {
+      "test_id": "MAP-NEG-04",
+      "description": "Implicit/heuristic fallback mapping_source must fail closed without silent acceptance",
+      "mapping_id": "mcp.save_report.v1",
+      "mapping_version": "1.0.0",
+      "mapping_source": "heuristic_fallback",
+      "expected_outcome": "DENY",
+      "expected_reason": "untrusted_mapping_source"
+    }
+  ]
+}

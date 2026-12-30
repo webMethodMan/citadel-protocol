@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://webmethodman.com/schemas/wimse-delegation-interop/mcp-binding-manifest-02.schema.json",
+  "title": "WIMSE Delegation Interop Profile — MCP Binding Manifest (-02)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mapping_id",
+    "mapping_version",
+    "mapping_source",
+    "tool_name",
+    "tool_definition_digest",
+    "bindings"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "0.2"
+    },
+    "mapping_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable identifier for this tool-to-constraint binding definition."
+    },
+    "mapping_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Monotonic version of the mapping definition (e.g., SemVer or revision tag)."
+    },
+    "mapping_source": {
+      "type": "string",
+      "enum": ["explicit_manifest", "default"],
+      "description": "Provenance of the applied mapping. Verifiers MUST cross-check this value against the applied manifest; any mismatch or missing proof MUST yield NOT_EVALUABLE."
+    },
+    "tool_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tool_definition_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "SHA-256 digest over the JCS-canonicalized MCP tool definition (name, description, inputSchema). Used to detect tool-definition drift."
+    },
+    "reapproval_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "require_fresh_approval_on_digest_change": {
+          "type": "boolean",
+          "default": true
+        },
+        "allow_non_substantive_override": {
+          "type": "boolean",
+          "default": false,
+          "description": "If true, verified non-substantive edits (e.g., typo fix with unchanged side effects) MAY proceed without re-prompting, provided the check is logged separately."
+        }
+      }
+    },
+    "canonicalization": {
+      "type": "string",
+      "const": "RFC8785-JCS",
+      "default": "RFC8785-JCS",
+      "description": "Canonicalization applied to tool arguments prior to RFC 6901 pointer extraction."
+    },
+    "bindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["constraint_key", "pointer", "evaluator"],
+        "properties": {
+          "constraint_key": {
+            "type": "string",
+            "enum": [
+              "path_prefix",
+              "max_amount",
+              "allowed_resources",
+              "allowed_recipients"
+            ]
+          },
+          "pointer": {
+            "type": "string",
+            "pattern": "^(/([^/~]|~[01])*)*$",
+            "description": "RFC 6901 JSON Pointer into the JCS-canonicalized tool arguments object."
+          },
+          "evaluator": {
+            "type": "string",
+            "enum": ["prefix_match", "lte_numeric", "member_of", "subset_of"]
+          },
+          "missing_pointer_outcome": {
+            "type": "string",
+            "enum": ["NOT_EVALUABLE", "scope_widened"],
+            "default": "NOT_EVALUABLE",
+            "description": "Fail-closed outcome when the referenced pointer does not resolve."
+          }
+        }
+      }
+    }
+  }
+}

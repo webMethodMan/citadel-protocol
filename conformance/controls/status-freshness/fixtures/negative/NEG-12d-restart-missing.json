@@ -1,0 +1,98 @@
+{
+  "id": "NEG-12d",
+  "title": "Restart with A and no complete discard record",
+  "section_ref": "Sections 3.5 and 5.2",
+  "binding": "mcp-http",
+  "offline_mode": false,
+  "now_unix": 1765583920,
+  "trust_anchors": {
+    "target_audience": "https://mcp.example.org/tools/invoke",
+    "max_status_age_secs": 300,
+    "clock_skew_secs": 0,
+    "tda_jwks": {
+      "keys": [
+        {
+          "kty": "EC",
+          "crv": "P-256",
+          "x": "vvalMItUB9MsjAreadzD0GudpXX-piCTiijuHjLZJAI",
+          "y": "mMsCFmNXBg1PhtxeFZIJtiVd_fY5MUYvKhWQFAGLZ74",
+          "kid": "tda-01",
+          "iss": "https://tda.example.org",
+          "allowed_algs": [
+            "ES256"
+          ],
+          "max_depth_ceiling": 3
+        }
+      ]
+    }
+  },
+  "status_list": {
+    "resolved_at_unix": 1765583810,
+    "refresh_available": false,
+    "endpoint_reachable": true,
+    "revoked_jtis": []
+  },
+  "jti_state": {
+    "single_use": false,
+    "prior_entries": []
+  },
+  "request": {
+    "method": "POST",
+    "uri": "https://mcp.example.org/tools/invoke",
+    "operation_id": "read-NEG-12d",
+    "action_id": "action-NEG-12d",
+    "headers": {
+      "Authorization": "DPoP eyJhbGciOiJFUzI1NiIsImMxNG4iOiJKQ1MiLCJraWQiOiJ0ZGEtMDEiLCJ0eXAiOiJhdCtqd3QifQ.eyJhbGxvd19yZWRlbGVnYXRpb24iOmZhbHNlLCJhdWQiOiJodHRwczovL21jcC5leGFtcGxlLm9yZy90b29scy9pbnZva2UiLCJhdXRob3JpemF0aW9uX2RldGFpbHMiOlt7InNjb3BlcyI6WyJyZWNvcmQucmVhZCJdLCJ0eXBlIjoiYWdlbnRfZGVsZWdhdGlvbiJ9XSwiY2xpZW50X2lkIjoidXJuOmV4YW1wbGU6Y2xpZW50OnJlYWRlciIsImNuZiI6eyJqa3QiOiJEVUVwakVLWEhuV2NGMVlYNnJ3QmxCWVFWamlpd2FmSUR1Q0V2dl82Z29nIn0sImRlbF9kZXB0aCI6MCwiZGVsX21heF9kZXB0aCI6MiwiZXhwIjoxNzY1NTg0ODAwLCJpYXQiOjE3NjU1ODM2MDAsImlzcyI6Imh0dHBzOi8vdGRhLmV4YW1wbGUub3JnIiwianRpIjoiZ3JhbnQtbmVnLTEyZCIsIm5iZiI6MTc2NTU4MzYwMCwic3RhdHVzIjp7InN0YXR1c19saXN0Ijp7ImlkeCI6MCwidXJpIjoiaHR0cHM6Ly9zdGF0dXMuZXhhbXBsZS5vcmcvbGlzdHMvMDEifX0sInN1YiI6InVybjpleGFtcGxlOnByaW5jaXBhbDphbGljZSJ9.s8myqJ7Qcxx5IqHRsVfgBt4rzXUGLgEAC-za-BVbfsvDXyZbscPYBns1PiDzXEPe8u6NEyxZIzr0hdDUCbfLWA",
+      "DPoP": "eyJhbGciOiJFUzI1NiIsImp3ayI6eyJjcnYiOiJQLTI1NiIsImt0eSI6IkVDIiwieCI6IlphQVdwNi1YWncyd2xoLTk3c3BuUjdHRUkza3dfNVc1d3NTU2ZpNjBHOW8iLCJ5IjoiU091WXNtN1dPdXJSNEY2MEY1VWhkVVpxZ1JFN1V6Z3ZNdGdRdGQtUFFjZyJ9LCJ0eXAiOiJkcG9wK2p3dCJ9.eyJhdGgiOiJRUDhKV29WTlJKbHFwblZBR3pEcFJFMlEwQV9Fdk9neUQ2dTZzQWpXeUlZIiwiaHRtIjoiUE9TVCIsImh0dSI6Imh0dHBzOi8vbWNwLmV4YW1wbGUub3JnL3Rvb2xzL2ludm9rZSIsImlhdCI6MTc2NTU4MzkyMCwianRpIjoicHJvb2YtbmVnLTEyZCJ9.XyGAzahzfMV3Z5HvbDyh9i_biTNMfnUuG2c-EDxmvy-HWACSwNLbWqhxCQhfIHy4psqPFRT4gFZuZKOJN8J4AQ",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "tool": "record.read",
+      "resource": "example/alpha"
+    }
+  },
+  "grant_chain": [
+    {
+      "token": "eyJhbGciOiJFUzI1NiIsImMxNG4iOiJKQ1MiLCJraWQiOiJ0ZGEtMDEiLCJ0eXAiOiJhdCtqd3QifQ.eyJhbGxvd19yZWRlbGVnYXRpb24iOmZhbHNlLCJhdWQiOiJodHRwczovL21jcC5leGFtcGxlLm9yZy90b29scy9pbnZva2UiLCJhdXRob3JpemF0aW9uX2RldGFpbHMiOlt7InNjb3BlcyI6WyJyZWNvcmQucmVhZCJdLCJ0eXBlIjoiYWdlbnRfZGVsZWdhdGlvbiJ9XSwiY2xpZW50X2lkIjoidXJuOmV4YW1wbGU6Y2xpZW50OnJlYWRlciIsImNuZiI6eyJqa3QiOiJEVUVwakVLWEhuV2NGMVlYNnJ3QmxCWVFWamlpd2FmSUR1Q0V2dl82Z29nIn0sImRlbF9kZXB0aCI6MCwiZGVsX21heF9kZXB0aCI6MiwiZXhwIjoxNzY1NTg0ODAwLCJpYXQiOjE3NjU1ODM2MDAsImlzcyI6Imh0dHBzOi8vdGRhLmV4YW1wbGUub3JnIiwianRpIjoiZ3JhbnQtbmVnLTEyZCIsIm5iZiI6MTc2NTU4MzYwMCwic3RhdHVzIjp7InN0YXR1c19saXN0Ijp7ImlkeCI6MCwidXJpIjoiaHR0cHM6Ly9zdGF0dXMuZXhhbXBsZS5vcmcvbGlzdHMvMDEifX0sInN1YiI6InVybjpleGFtcGxlOnByaW5jaXBhbDphbGljZSJ9.s8myqJ7Qcxx5IqHRsVfgBt4rzXUGLgEAC-za-BVbfsvDXyZbscPYBns1PiDzXEPe8u6NEyxZIzr0hdDUCbfLWA",
+      "decoded_claims": {
+        "iss": "https://tda.example.org",
+        "sub": "urn:example:principal:alice",
+        "client_id": "urn:example:client:reader",
+        "aud": "https://mcp.example.org/tools/invoke",
+        "iat": 1765583600,
+        "nbf": 1765583600,
+        "exp": 1765584800,
+        "jti": "grant-neg-12d",
+        "del_depth": 0,
+        "del_max_depth": 2,
+        "allow_redelegation": false,
+        "authorization_details": [
+          {
+            "type": "agent_delegation",
+            "scopes": [
+              "record.read"
+            ]
+          }
+        ],
+        "cnf": {
+          "jkt": "DUEpjEKXHnWcF1YX6rwBlBYQVjiiwafIDuCEvv_6gog"
+        },
+        "status": {
+          "status_list": {
+            "uri": "https://status.example.org/lists/01",
+            "idx": 0
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "decision": "FAIL_CLOSED",
+    "http_status": 503,
+    "outcome_class": "availability",
+    "reason_code": "status_unknown",
+    "downstream_invocations": 0,
+    "www_authenticate_contains": null,
+    "disclose_revoked_hop": false
+  }
+}

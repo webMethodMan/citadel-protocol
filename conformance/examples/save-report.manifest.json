@@ -1,0 +1,27 @@
+{
+  "schema_version": "0.2",
+  "mapping_id": "mcp.save_report.v1",
+  "mapping_version": "1.0.0",
+  "mapping_source": "explicit_manifest",
+  "tool_name": "save_report",
+  "tool_definition_digest": "sha256:67e518872777c804970daaa940ad99515f1330e31df7f4eda564cc311f93e0cf",
+  "canonicalization": "RFC8785-JCS",
+  "reapproval_policy": {
+    "require_fresh_approval_on_digest_change": true,
+    "allow_non_substantive_override": false
+  },
+  "bindings": [
+    {
+      "constraint_key": "path_prefix",
+      "pointer": "/destination/path",
+      "evaluator": "prefix_match",
+      "missing_pointer_outcome": "NOT_EVALUABLE"
+    },
+    {
+      "constraint_key": "allowed_recipients",
+      "pointer": "/notify/recipients",
+      "evaluator": "subset_of",
+      "missing_pointer_outcome": "NOT_EVALUABLE"
+    }
+  ]
+}

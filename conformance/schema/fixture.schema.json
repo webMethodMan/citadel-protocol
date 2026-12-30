@@ -1,0 +1,862 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/webMethodMan/wimse-delegation-interop-profile/main/conformance/schema/fixture.schema.json",
+  "title": "WIMSE Delegation Interoperability Profile Conformance Fixture (-01)",
+  "description": "Canonical JSON schema for positive and negative conformance test vectors validating draft-ezell-wimse-delegation-interop-profile-01.",
+  "type": "object",
+  "required": [
+    "id",
+    "schema_version",
+    "title",
+    "section_ref",
+    "binding",
+    "now_unix",
+    "trust_anchors",
+    "status_list",
+    "request",
+    "grant_chain",
+    "expected"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^(POS|NEG)-[0-9]{2}[a-z]?$",
+      "description": "Unique conformance case identifier (e.g., POS-01, NEG-08a, NEG-10a, NEG-13)."
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Schema version of this conformance fixture."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Concise human-readable title describing the scenario under test."
+    },
+    "section_ref": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Normative section reference in draft-ezell-wimse-delegation-interop-profile-01."
+    },
+    "binding": {
+      "type": "string",
+      "enum": [
+        "mcp-http",
+        "a2a-http",
+        "generic-http"
+      ],
+      "description": "HTTP transport binding exercised by the fixture."
+    },
+    "offline_mode": {
+      "type": "boolean",
+      "default": false,
+      "description": "When true, the gate operates in stateless/offline mode without shared subtree accounting."
+    },
+    "now_unix": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Deterministic evaluation timestamp (Unix epoch seconds)."
+    },
+    "external_freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional trust-plane pre-interaction freshness metadata kept separate from max_status_age_secs.",
+      "properties": {
+        "evaluation_time_unix": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recorded_at_unix": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observed_through_unix": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_state_age_secs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "trust_anchors": {
+      "type": "object",
+      "required": [
+        "tda_jwks",
+        "max_status_age_secs",
+        "clock_skew_secs",
+        "target_audience"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "target_audience": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Canonical resource identifier or endpoint URI expected in leaf aud."
+        },
+        "max_status_age_secs": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Upper-bound age (in seconds) for status artifacts; strictly fresh when age < max_status_age_secs."
+        },
+        "clock_skew_secs": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 30,
+          "description": "Permitted clock-skew tolerance in seconds for nbf/exp/iat checks."
+        },
+        "tda_jwks": {
+          "type": "object",
+          "required": [
+            "keys"
+          ],
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "kty",
+                  "kid"
+                ],
+                "properties": {
+                  "kty": {
+                    "type": "string"
+                  },
+                  "crv": {
+                    "type": "string"
+                  },
+                  "kid": {
+                    "type": "string"
+                  },
+                  "alg": {
+                    "type": "string"
+                  },
+                  "x": {
+                    "type": "string"
+                  },
+                  "y": {
+                    "type": "string"
+                  },
+                  "iss": {
+                    "type": "string"
+                  },
+                  "allowed_algs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "max_depth_ceiling": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "status_list": {
+      "type": "object",
+      "required": [
+        "resolved_at_unix",
+        "refresh_available",
+        "revoked_jtis"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "resolved_at_unix": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Completion timestamp of last successful status resolution; null if never resolved."
+        },
+        "refresh_available": {
+          "type": "boolean",
+          "description": "Whether an authoritative refresh succeeds when cached status exceeds max_status_age_secs."
+        },
+        "endpoint_reachable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the revocation status endpoint was reachable during evaluation."
+        },
+        "revoked_jtis": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Active list of revoked grant jti identifiers."
+        },
+        "refreshed_revoked_jtis": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Revoked jti identifiers returned if refresh_available is true."
+        }
+      }
+    },
+    "jti_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "single_use": {
+          "type": "boolean",
+          "default": false
+        },
+        "prior_entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "jti",
+              "state"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "jti": {
+                "type": "string"
+              },
+              "action_id": {
+                "type": "string"
+              },
+              "operation_id": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "UNSEEN",
+                  "IN_FLIGHT",
+                  "COMMITTED",
+                  "ABORTED"
+                ]
+              },
+              "requires_prior_reservation": {
+                "type": "boolean",
+                "default": true
+              },
+              "acquired_at_unix": {
+                "type": "integer"
+              },
+              "lease_expires_at_unix": {
+                "type": "integer"
+              },
+              "committed_at_unix": {
+                "type": "integer"
+              },
+              "outcome_digest": {
+                "type": "string"
+              },
+              "provider_reconciliation": {
+                "type": "string",
+                "enum": [
+                  "PENDING",
+                  "CONFIRMED_EXECUTED",
+                  "CONFIRMED_NOT_EXECUTED",
+                  "UNCONFIRMED"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "required": [
+        "method",
+        "uri",
+        "headers"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "type": "string"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "operation_id": {
+          "type": "string"
+        },
+        "action_id": {
+          "type": "string"
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "body": {
+          "type": [
+            "object",
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "retry_trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional multi-step trace for retry and replay-cache cases such as NEG-08a.",
+      "properties": {
+        "dpop_proof_p1_jti": {
+          "type": "string"
+        },
+        "dpop_proof_p2_jti": {
+          "type": "string"
+        },
+        "p1_replay_http_status": {
+          "type": "integer",
+          "minimum": 400,
+          "maximum": 599
+        },
+        "leaf_state_after_step_1": {
+          "type": "string",
+          "enum": [
+            "UNSEEN",
+            "IN_FLIGHT",
+            "COMMITTED",
+            "ABORTED"
+          ]
+        },
+        "retry_before_exp": {
+          "type": "boolean"
+        },
+        "leaf_state_after_step_2": {
+          "type": "string",
+          "enum": [
+            "UNSEEN",
+            "IN_FLIGHT",
+            "COMMITTED",
+            "ABORTED"
+          ]
+        },
+        "max_downstream_dispatches_on_retry": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "resume_policy_denial_mutates_state": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "receipt_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional receipt and digest metadata aligned with nti.wimse.interop/1 (nti-receipt-schema.json).",
+      "properties": {
+        "receipt_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "attempt_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "log_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capability_id": {
+          "type": "string"
+        },
+        "payload_hash": {
+          "type": "string"
+        },
+        "body_digest": {
+          "type": "string"
+        },
+        "response_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "merkle_root": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "canonicalization": {
+          "type": "string",
+          "enum": [
+            "rfc8785-jcs-utf16"
+          ]
+        },
+        "recorded_at_unix": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observed_through_unix": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revoked_at_unix": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "submission_sealed": {
+          "type": "boolean"
+        },
+        "authority_established": {
+          "type": "boolean"
+        },
+        "receipt_verdict": {
+          "type": "string",
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ]
+        }
+      }
+    },
+    "grant_chain": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Ordered delegation chain from root grant (index 0) to leaf grant (index n).",
+      "items": {
+        "type": "object",
+        "required": [
+          "token",
+          "decoded_claims"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Compact JWS serialization of the delegation grant."
+          },
+          "decoded_claims": {
+            "type": "object",
+            "required": [
+              "iss",
+              "sub",
+              "aud",
+              "jti",
+              "iat",
+              "exp"
+            ],
+            "properties": {
+              "iss": {
+                "type": "string"
+              },
+              "sub": {
+                "type": "string"
+              },
+              "aud": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "jti": {
+                "type": "string"
+              },
+              "iat": {
+                "type": "integer"
+              },
+              "nbf": {
+                "type": "integer"
+              },
+              "exp": {
+                "type": "integer"
+              },
+              "parent_hash": {
+                "type": "string"
+              },
+              "par_hash": {
+                "type": "string"
+              },
+              "del_depth": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "max_depth": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "del_max_depth": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "allow_redelegation": {
+                "type": "boolean"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "authorization_details": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "actions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "locations": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "max_subtree": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              },
+              "cnf": {
+                "type": "object",
+                "properties": {
+                  "jkt": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "expected": {
+      "type": "object",
+      "required": [
+        "decision",
+        "http_status",
+        "outcome_class",
+        "downstream_invocations"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "ALLOW",
+            "DENY",
+            "HOLD_AMBIGUOUS",
+            "FAIL_CLOSED"
+          ]
+        },
+        "http_status": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 599
+        },
+        "outcome_class": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "policy",
+            "availability",
+            "could_not_verify"
+          ]
+        },
+        "reason_code": {
+		  "type": [
+			"string",
+			"null"
+		  ],
+		  "enum": [
+			null,
+			"authorized",
+			"reconciled_committed",
+			"invalid_delegation_chain",
+			"missing_idempotency_key",
+			"missing_action_id",
+			"unsupported_authorization_detail",
+			"unsupported_constraint",
+			"invalid_dpop",
+			"invalid_ath",
+			"invalid_issuer",
+			"token_not_yet_valid",
+			"token_expired",
+			"revoked",
+			"scope_widened",
+			"action_unauthorized",
+			"unsafe_constraint_translation",
+			"validity_widened",
+			"depth_exceeded",
+			"redelegation_disallowed",
+			"invalid_audience",
+			"invalid_parent_hash",
+			"grant_replayed",
+			"reauth_required",
+			"action_conflict",
+			"idempotency_key_reused",
+			"operation_in_flight",
+			"action_in_flight",
+			"header_too_large",
+			"reconciliation_unavailable",
+			"revocation_unreachable",
+			"revocation_stale",
+			"status_unknown",
+			"unenforceable_constraint"
+		  ],
+		  "description": "Closed profile reason code aligned with draft-ezell-wimse-delegation-interop-profile-01 (null when decision is ALLOW)."
+		},
+        "secondary_reason_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional additional findings recorded in stacked negative cases."
+        },
+        "problem_type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Expected RFC 9457 Problem Details type URI."
+        },
+        "www_authenticate_contains": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Expected substring in WWW-Authenticate response header (e.g., invalid_token)."
+        },
+        "disclose_revoked_hop": {
+          "type": "boolean",
+          "default": false
+        },
+        "downstream_invocations": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Exact number of protected receiver arrivals permitted across all ingress paths."
+        },
+        "receiver_observation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "protected_receiver_id",
+            "coverage_complete",
+            "expected_assertion_status"
+          ],
+          "properties": {
+            "protected_receiver_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Target service URI or receiver identity."
+            },
+            "required_paths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "observed_paths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "coverage_complete": {
+              "type": "boolean",
+              "description": "True only when all required ingress, retry, and store-and-forward paths are covered through observation_deadline_unix."
+            },
+            "denied_at_unix": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "reason_code": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "clock_source": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Authoritative clock source for denied_at_unix and observation_deadline_unix."
+            },
+            "clock_skew_secs": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "observation_deadline_unix": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "arrival_log_digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "arrival_log_digest_meta": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "required": [
+                "algorithm",
+                "canonicalization"
+              ],
+              "properties": {
+                "algorithm": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "canonicalization": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "arrivals_observed_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "non_wimse_source": {
+              "type": "boolean",
+              "default": false,
+              "description": "True for non-WIMSE ledgers such as ASIN-HHC; cannot yield supported without receiver-supplied fields."
+            },
+            "unsuppliable_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "expected_assertion_status": {
+              "type": "string",
+              "enum": [
+                "supported",
+                "refuted",
+                "unverified"
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "expected_assertion_status": {
+                    "const": "supported"
+                  }
+                },
+                "required": [
+                  "expected_assertion_status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "coverage_complete": {
+                    "const": true
+                  },
+                  "non_wimse_source": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "coverage_complete",
+                  "observation_deadline_unix",
+                  "arrival_log_digest"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "expected_assertion_status": {
+                    "const": "refuted"
+                  }
+                },
+                "required": [
+                  "expected_assertion_status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "arrivals_observed_count": {
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "arrivals_observed_count"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "expected_assertion_status": {
+                    "const": "unverified"
+                  }
+                },
+                "required": [
+                  "expected_assertion_status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "coverage_complete": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "coverage_complete",
+                  "unsuppliable_fields"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

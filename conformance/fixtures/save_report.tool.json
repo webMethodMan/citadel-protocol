@@ -1,0 +1,30 @@
+{
+  "name": "save_report",
+  "description": "Persist a report artifact to a target path.",
+  "inputSchema": {
+    "type": "object",
+    "required": ["destination", "report"],
+    "properties": {
+      "destination": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "path": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "notify": {
+        "type": "object",
+        "properties": {
+          "recipients": {
+            "type": "array",
+            "items": { "type": "string", "format": "email" }
+          }
+        },
+        "additionalProperties": false
+      },
+      "report": { "type": "object" }
+    },
+    "additionalProperties": false
+  }
+}

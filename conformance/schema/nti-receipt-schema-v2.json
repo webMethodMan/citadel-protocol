@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/webMethodMan/wimse-delegation-interop-profile/main/conformance/schema/nti-receipt-schema-v2.json",
+  "title": "NTI Execution Receipt (nti.wimse.interop/2)",
+  "description": "A cryptographic execution receipt that binds a pre-execution decision to the receiver's own observation of the invocation. A verifying harness MUST return INCONCLUSIVE, and MUST NOT award a pass, when receiver_observation is absent or when merkle_root does not commit to the observed payload. This is what stops a 'zero arrivals' assertion from being spoofed by the party making the assertion. Revision 2 adds a fifth Merkle slot for signing_key_id, so the key identifier cannot be re-pointed after signing, and requires the status provenance (source_id, source_version, response_digest, recorded_at, revoked_at) that makes the status answer checkable. A harness MUST answer INCONCLUSIVE, and MUST NOT pass, when that provenance is absent or stale. Revision 1 (nti.wimse.interop/1) is frozen with a four-slot root and is verified under its own recipe.",
+  "type": "object",
+  "required": [
+    "receipt_id",
+    "action",
+    "decision",
+    "signer_id",
+    "profile",
+    "receiver_observation",
+    "merkle_root",
+    "signing_key_id"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nti.receipt.pq/4",
+      "description": "Receipt format identifier. Optional, so that the six core fields are usable without it."
+    },
+    "profile": {
+      "const": "nti.wimse.interop/2",
+      "description": "Profile discriminator, required here. A verifier dispatches on this value and MUST NOT infer the profile from field names. 'nti.wimse.interop/2' uses the five-slot root; 'nti.wimse.interop/1' is frozen with the four-slot root; a receipt without it is a base nti.receipt.pq/4 artifact carrying observed_status. The revisions are not interchangeable."
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "UUID identifying this receipt. Stable across the signer's and the receiver's copies."
+    },
+    "action": {
+      "type": "object",
+      "required": [
+        "actor",
+        "capability_id",
+        "payload_hash",
+        "capability_token_ref"
+      ],
+      "additionalProperties": false,
+      "description": "The invocation the decision applies to. payload_hash is the commitment the merkle_root is checked against.",
+      "properties": {
+        "actor": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Workload or agent that requested the invocation, in the profile's principal syntax (e.g. agent:browser-01@org:example-lab)."
+        },
+        "capability_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identifier of the capability or grant authorising the invocation."
+        },
+        "capability_token_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Reference to the specific token instance (e.g. delegate handle or jti) that was presented."
+        },
+        "payload_hash": {
+          "$ref": "#/$defs/sha256Hex",
+          "description": "SHA-256 over the canonical request payload. Distinct requests on the same grant must not share this value."
+        },
+        "signer_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Deprecated here for compatibility with nti.receipt.pq/4 artifacts, where the signer is carried inside action. New producers should use the top-level signer_id."
+        }
+      }
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "Allow",
+        "Deny"
+      ],
+      "description": "Pre-execution decision recorded by the signer. A verifier that cannot establish the receiver's observation reports INCONCLUSIVE as a verdict; it does not rewrite this field."
+    },
+    "signer_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]*:[A-Za-z0-9._-]+$",
+      "description": "Principal that signed the receipt, in the profile's namespace:value syntax (e.g. org:example-lab)."
+    },
+    "receiver_observation": {
+      "type": "object",
+      "required": [
+        "arrivals",
+        "recorded_at",
+        "observed_through",
+        "receipt_id",
+        "attempt_id",
+        "log_id",
+        "source_id",
+        "source_version",
+        "response_digest",
+        "revoked_at",
+        "submission_sealed"
+      ],
+      "additionalProperties": false,
+      "description": "What the protected receiver itself observed, and what it was told by the status source. Required: a receipt without it cannot support a zero-arrival assertion, and a harness must answer INCONCLUSIVE rather than pass. Revision 2 also requires the provenance fields, because an observation that does not name its source, that source's version, the response digest and the read time cannot be checked against anything.",
+      "properties": {
+        "arrivals": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of invocations the receiver actually observed for this action, across all ingress paths and retries. Zero is a legitimate observation; an absent field is not."
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the receiver recorded the observation, RFC 3339. This is the check time, not the time a revocation took effect."
+        },
+        "observed_through": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant up to which this observation is complete. A zero-arrival assertion covers only the interval ending here; a harness MUST answer INCONCLUSIVE when that interval does not cover the whole submission."
+        },
+        "submission_sealed": {
+          "type": "boolean",
+          "default": false,
+          "description": "True only when the receiver has closed the submission and no further attempt can be attributed to it. Absent or false means the submission is still open, so a zero-arrival assertion is provisional."
+        },
+        "receipt_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "description": "The receipt this observation belongs to. Binds the receiver's record to one receipt, so an observation cannot be re-attached to a different receipt."
+        },
+        "attempt_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Receiver-side identifier for the submission attempt. Distinct per retry even when the capability token, proof or grant is shared, which is what separates a retry from a replay."
+        },
+        "log_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identifier of the receiver's append-only log. Two observations carrying the same log_id come from the same vantage point and can be compared as a sequence."
+        },
+        "revoked_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When the revocation took effect, if the source gave it. The key MUST be present; null means the source did not provide a time, which is different from the field being absent."
+        },
+        "observation_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Receiver-local identifier for this observation, so the signer's copy and the receiver's copy can be correlated."
+        },
+        "response_digest": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sha256Hex"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "SHA-256 over the response the receiver returned, or null when the request was denied pre-dispatch and no response was produced."
+        },
+        "source_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Observation vantage point: the ingress, policy source, or audit sink that produced this record."
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Machine-readable reason for the observed outcome (e.g. not_attempted, revoked, executed)."
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Version of the status source that answered (e.g. wimse-receiver/2.1.0). Required: a status answer whose source has no version cannot be replayed against that source later, and a change in the source's behaviour is indistinguishable from a change in the answer."
+        }
+      }
+    },
+    "merkle_root": {
+      "$ref": "#/$defs/sha256Hex",
+      "description": "Root committing to the receipt's audited record set. A verifier recomputes it and returns INCONCLUSIVE on mismatch; a root that does not exist in the log is not evidence."
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the signer issued the receipt, RFC 3339."
+    },
+    "signature": {
+      "type": "object",
+      "required": [
+        "alg",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "Signature over the receipt body, excluding this field.",
+      "properties": {
+        "alg": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Signature algorithm (e.g. ML-DSA-87)."
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]+$",
+          "minLength": 64,
+          "description": "Signature bytes, hex encoded."
+        }
+      }
+    },
+    "signing_key_id": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Identifier of the ML-DSA-87 key that signed, as 'sha256:' plus the SHA-256 of the public key bytes. Committed by Merkle slot 5, not only by the signature: a verifier that selects a key by this name is only safe if the name is inside the root, otherwise the name can be re-pointed at another key after signing and every other check still passes."
+    }
+  },
+  "$defs": {
+    "sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lowercase hex-encoded SHA-256 digest (64 characters)."
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "nti-instrument",
+  "title": "NTI receipt verifier · arrival established, never authority",
+  "profile": "demo",
+  "notes": "AITB preset for the NTI WIMSE receipt verifier. AITB runs a cmd check from aitb_bench/, so the two paths below assume AITB-Bench/aitb-bench and wimse-delegation-interop-profile are cloned as siblings; edit the two cmd lines to wherever this repository lives. Editing them is the documented attachment step (docs/ATTACH-YOUR-INSTRUMENT.md), not a workaround. The good case is the pinned WIMSE-EX-01 receipt. The bad case is that receipt with arrivals flipped and the signature untouched, generated at run time. Needs jsonschema and dilithium-py.",
+  "checks": [
+    {"id": "nti.good-case-passes", "type": "cmd",
+     "cmd": "python ../../wimse-delegation-interop-profile/conformance/aitb/nti_instrument.py --fixture good",
+     "expect": "INSTRUMENT: PASS"},
+    {"id": "nti.known-defect-turns-red", "type": "cmd",
+     "cmd": "python ../../wimse-delegation-interop-profile/conformance/aitb/nti_instrument.py --fixture bad",
+     "expect_status": "FAIL"}
+  ]
+}

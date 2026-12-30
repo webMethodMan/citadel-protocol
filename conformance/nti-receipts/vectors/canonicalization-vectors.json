@@ -1,0 +1,214 @@
+{
+  "version": "1.0.0",
+  "profile": "NTI-Strict-JCS/1",
+  "normative_reference": "conformance/nti-receipts/verify_wimse_receipt.py (canonical, parse_strict)",
+  "description": "Shared test set for the canonicalization used by the WIMSE interop projection of the NTI receipt. Both conformance/nti-receipts/verify_wimse_receipt.py and conformance/nti-receipts/vectors/canonicalize.mjs are checked against these expected strings, so Python/ECMAScript agreement is a test result rather than a claim. The same vector set is published in the specification repository as vectors/canonicalization-vectors.json.",
+  "canonicalize": [
+    {
+      "id": "num-integral-float",
+      "input": "1.0",
+      "expected": "1",
+      "why": "Python emits 1.0, ECMAScript emits 1. A receipt signed on one side does not verify on the other."
+    },
+    {
+      "id": "num-small-exponent",
+      "input": "1e-7",
+      "expected": "1e-7",
+      "why": "Python emits 1e-07 with a zero-padded exponent. Pure JCS number formatting; the strict profile would refuse this value and require a decimal string instead.",
+      "profile": "jcs"
+    },
+    {
+      "id": "num-fixed-boundary",
+      "input": "0.000001",
+      "expected": "0.000001",
+      "why": "ECMAScript uses fixed notation down to 1e-6 and exponential below it. Pure JCS number formatting; the strict profile would refuse this value and require a decimal string instead.",
+      "profile": "jcs"
+    },
+    {
+      "id": "num-large-fixed",
+      "input": "1e20",
+      "expected": "100000000000000000000",
+      "why": "Below 1e21 ECMAScript writes all the digits; Python writes 1e+20."
+    },
+    {
+      "id": "num-large-exponent",
+      "input": "1e21",
+      "expected": "1e+21",
+      "why": "At and above 1e21 the exponent form is required, with an explicit plus sign."
+    },
+    {
+      "id": "num-negative-zero",
+      "input": "-0",
+      "expected": "0",
+      "why": "JCS has no negative zero."
+    },
+    {
+      "id": "num-fraction",
+      "input": "123.456",
+      "expected": "123.456",
+      "profile": "jcs",
+      "why": "Pure JCS number formatting; the strict profile would refuse this value and require a decimal string instead."
+    },
+    {
+      "id": "num-safe-integer-max",
+      "input": "9007199254740991",
+      "expected": "9007199254740991",
+      "why": "The largest integer both IEEE-754 and a JSON parser represent exactly."
+    },
+    {
+      "id": "key-order-ascii",
+      "input": "{\"b\":1,\"a\":2}",
+      "expected": "{\"a\":2,\"b\":1}"
+    },
+    {
+      "id": "key-order-utf16",
+      "input": "{\"￿\":1,\"😀\":2}",
+      "expected": "{\"😀\":2,\"￿\":1}",
+      "why": "UTF-16 code units order U+1F600 (D83D DE00) before U+FFFF; code point order does the reverse. Python sorts by code point by default."
+    },
+    {
+      "id": "string-control-char",
+      "input": "{\"k\":\"\\u0001\"}",
+      "expected": "{\"k\":\"\\u0001\"}",
+      "why": "Control characters are escaped as lowercase backslash-u00xx, never emitted raw."
+    },
+    {
+      "id": "string-no-unescaped-solidus",
+      "input": "{\"k\":\"a/b\"}",
+      "expected": "{\"k\":\"a/b\"}",
+      "why": "JCS never escapes the solidus."
+    },
+    {
+      "id": "array-order-preserved",
+      "input": "[3,1,2]",
+      "expected": "[3,1,2]",
+      "why": "Only object keys are sorted."
+    },
+    {
+      "id": "empty-containers",
+      "input": "{\"a\":[],\"b\":{}}",
+      "expected": "{\"a\":[],\"b\":{}}"
+    },
+    {
+      "id": "nested",
+      "input": "{\"z\":{\"b\":[true,false,null],\"a\":\"x\"},\"a\":0}",
+      "expected": "{\"a\":0,\"z\":{\"a\":\"x\",\"b\":[true,false,null]}}"
+    }
+  ],
+  "reject": [
+    {
+      "id": "dup-key",
+      "input": "{\"a\":1,\"a\":2}",
+      "reason": "duplicate-key",
+      "why": "Python keeps the last, Node keeps the last, JCS forbids it. Two signers, two documents, one key."
+    },
+    {
+      "id": "dup-key-nested",
+      "input": "{\"a\":{\"b\":1,\"b\":1}}",
+      "reason": "duplicate-key"
+    },
+    {
+      "id": "unsafe-integer",
+      "input": "9007199254740993",
+      "reason": "unsafe-integer",
+      "why": "Python parses it exactly, JavaScript rounds it to 9007199254740992. Same text, two signatures."
+    },
+    {
+      "id": "non-integral-float",
+      "input": "0.1",
+      "reason": "non-integral-number",
+      "why": "The strict profile refuses binary floats in signed payloads; amounts are decimal strings."
+    },
+    {
+      "id": "nan",
+      "input": "NaN",
+      "reason": "not-json"
+    },
+    {
+      "id": "infinity",
+      "input": "Infinity",
+      "reason": "not-json"
+    },
+    {
+      "id": "lone-surrogate",
+      "input": "{\"k\":\"\\ud800\"}",
+      "reason": "invalid-unicode",
+      "why": "Not representable in UTF-8, so it cannot be signed or transmitted."
+    },
+    {
+      "id": "leading-bom",
+      "input": "﻿{\"a\":1}",
+      "reason": "byte-order-mark"
+    }
+  ],
+  "frozen": [
+    {
+      "id": "timestamp-zulu-seconds",
+      "kind": "timestamp",
+      "value": "2026-12-13T10:00:01Z",
+      "ok": true
+    },
+    {
+      "id": "timestamp-zulu-millis",
+      "kind": "timestamp",
+      "value": "2026-12-13T10:00:01.500Z",
+      "ok": true
+    },
+    {
+      "id": "timestamp-offset-rejected",
+      "kind": "timestamp",
+      "value": "2026-12-13T10:00:01+00:00",
+      "ok": false,
+      "why": "The same instant has two spellings; a signature admits one."
+    },
+    {
+      "id": "timestamp-microseconds-rejected",
+      "kind": "timestamp",
+      "value": "2026-12-13T10:00:01.123456Z",
+      "ok": false
+    },
+    {
+      "id": "timestamp-lowercase-z-rejected",
+      "kind": "timestamp",
+      "value": "2026-12-13T10:00:01z",
+      "ok": false
+    },
+    {
+      "id": "timestamp-space-separator-rejected",
+      "kind": "timestamp",
+      "value": "2026-12-13 10:00:01Z",
+      "ok": false
+    },
+    {
+      "id": "digest-bare-hex-ok",
+      "kind": "digest",
+      "value": "cebc7f7b646f281470395ddb9389a6f402e47beb8240fee239e1640020acaea4",
+      "ok": true,
+      "why": "The signed receipts in this repository carry bare hex; permitting it is what keeps them verifiable."
+    },
+    {
+      "id": "digest-prefixed-ok",
+      "kind": "digest",
+      "value": "sha256:cebc7f7b646f281470395ddb9389a6f402e47beb8240fee239e1640020acaea4",
+      "ok": true
+    },
+    {
+      "id": "digest-uppercase-rejected",
+      "kind": "digest",
+      "value": "cebc7f7b646f281470395ddb9389a6f402e47beb8240fee239e1640020ACAEA4",
+      "ok": false
+    },
+    {
+      "id": "digest-short-rejected",
+      "kind": "digest",
+      "value": "cebc7f7b",
+      "ok": false
+    },
+    {
+      "id": "digest-with-whitespace-rejected",
+      "kind": "digest",
+      "value": " cebc7f7b646f281470395ddb9389a6f402e47beb8240fee239e1640020acaea4",
+      "ok": false
+    }
+  ]
+}

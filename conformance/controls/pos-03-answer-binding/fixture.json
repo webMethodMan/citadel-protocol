@@ -1,0 +1,229 @@
+{
+  "keys": {
+    "caller": "9c1c358d5016bfb34a9d511fed895882af4691b7a2d264bbbcaacbfc7071634f",
+    "provider": "1c00507a55869bf4cd84de4d0f9b91405f23df0d7438221f7cdea7cbf22fb841",
+    "recorder": "25227ba3b90408615f939eb0bb87404fa5b260ce79f234f40e4f2270463649bf"
+  },
+  "execution": {
+    "body": {
+      "type": "request",
+      "method": "execute",
+      "scope": {
+        "run": "pos03-example-01",
+        "provider": "provider.example.org",
+        "grant_issuer": "https://tda.example.org",
+        "grant_jti": "jti-leaf-pos-03",
+        "operation_id": "op-pos-03-worker1",
+        "action_id": "act-pos-03",
+        "payload_hash": "cf2aa9a16a52de6b884ddcf503460a54fceb23174b9b5089a1bfc28e97b62ed9"
+      },
+      "request_id": "execute-0"
+    },
+    "signature": "1f3cb41330022b0b1250da24991db83333b1f886eb9d0d8185ae432e91a29d475e4f23b234fdac329b94a3f45087c00764c4e7f214816aad705e2fe2fc0fdc0f"
+  },
+  "packets": {
+    "R": {
+      "request": {
+        "body": {
+          "type": "request",
+          "method": "reconcile",
+          "scope": {
+            "run": "pos03-example-01",
+            "provider": "provider.example.org",
+            "grant_issuer": "https://tda.example.org",
+            "grant_jti": "jti-leaf-pos-03",
+            "operation_id": "op-pos-03-worker1",
+            "action_id": "act-pos-03",
+            "payload_hash": "cf2aa9a16a52de6b884ddcf503460a54fceb23174b9b5089a1bfc28e97b62ed9"
+          },
+          "request_id": "lookup-1"
+        },
+        "signature": "7f35b590440e9c8160460edf4adc398b9ca1b6abfc1ac09924c642a0eade5f122e3c78b37f53873cbbdff5a1363f53d61c32ae636e73df93b564ae313e3fd10a"
+      },
+      "index": {
+        "body": {
+          "type": "index",
+          "slot": "R",
+          "request_sha256": "904db6fe1439e026e5a46f79c20daab4184e2cefefd206eb65825093b23f677a"
+        },
+        "signature": "a4a793b8db4b6e849bb11d68d85fb2a87b71b31bc7550179e2b50de95bddb84a3305563d8c5356823b5eba8d5870f4ce79d56dd9c03a031fe27a3ea295961801"
+      }
+    },
+    "S": {
+      "request": {
+        "body": {
+          "type": "request",
+          "method": "reconcile",
+          "scope": {
+            "run": "pos03-example-01",
+            "provider": "provider.example.org",
+            "grant_issuer": "https://tda.example.org",
+            "grant_jti": "jti-leaf-pos-03",
+            "operation_id": "op-pos-03-worker1",
+            "action_id": "act-pos-03",
+            "payload_hash": "cf2aa9a16a52de6b884ddcf503460a54fceb23174b9b5089a1bfc28e97b62ed9"
+          },
+          "request_id": "lookup-2"
+        },
+        "signature": "55c0cb6004cd7782dab8e61cd2cf6266af574b108cc7b71444a6e16390945d465a9aeff9902e64d9a6df467b32fda5ef80e49e5f80d14f7ddcfa191c5edb7c06"
+      },
+      "index": {
+        "body": {
+          "type": "index",
+          "slot": "S",
+          "request_sha256": "152ae1ba8a991ee7a307dda5dfa49f93b76d0763568168935cf1a14e327255e0"
+        },
+        "signature": "717fc6e341d5f3aa384b0024d94892641631d3105c4e78f53a0c37f08883453fd7bd3513cd8fb8d58d831fd34ff672cde137ccb61d18b68b6975f41718aa350f"
+      }
+    }
+  },
+  "answers": {
+    "R": {
+      "body": {
+        "type": "reply",
+        "request_sha256": "904db6fe1439e026e5a46f79c20daab4184e2cefefd206eb65825093b23f677a",
+        "effect": {
+          "body": {
+            "type": "effect",
+            "execution_ref": "6b506d0afa6d2ed70068449ba2c77a86c0ffa75ebacc8cb1a6fcb3654edfe0a2",
+            "outcome_digest": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          },
+          "signature": "d2682e4de53c6764bde7dc6851063c207850a77157ffa0524363591014c216b63cae6c618dfee7ecca11fca580799d3c6004d9931ad44f444f01a7ac9ab6eb0c"
+        },
+        "result": "CONFIRMED_EXECUTED"
+      },
+      "signature": "cde5d791f2e255760e9005f81c359c56fc5f876a18269c33df8641c46f1afd4be8d6ffaad7e2b803e069a2616158a7c19950c0c10aea8ed9fe925db6896efb04"
+    },
+    "S": {
+      "body": {
+        "type": "reply",
+        "request_sha256": "152ae1ba8a991ee7a307dda5dfa49f93b76d0763568168935cf1a14e327255e0",
+        "effect": {
+          "body": {
+            "type": "effect",
+            "execution_ref": "6b506d0afa6d2ed70068449ba2c77a86c0ffa75ebacc8cb1a6fcb3654edfe0a2",
+            "outcome_digest": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          },
+          "signature": "d2682e4de53c6764bde7dc6851063c207850a77157ffa0524363591014c216b63cae6c618dfee7ecca11fca580799d3c6004d9931ad44f444f01a7ac9ab6eb0c"
+        },
+        "result": "CONFIRMED_EXECUTED"
+      },
+      "signature": "0ecd8200c71db7525a743a99425e657e86bb6868a09e59eb0b4de8def107f777cee910750fb5c3b36ec1c58c0972eb8364a17a9995f890a11e9e9b8089241707"
+    },
+    "no_ref": {
+      "body": {
+        "type": "reply",
+        "effect": {
+          "body": {
+            "type": "effect",
+            "execution_ref": "6b506d0afa6d2ed70068449ba2c77a86c0ffa75ebacc8cb1a6fcb3654edfe0a2",
+            "outcome_digest": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          },
+          "signature": "d2682e4de53c6764bde7dc6851063c207850a77157ffa0524363591014c216b63cae6c618dfee7ecca11fca580799d3c6004d9931ad44f444f01a7ac9ab6eb0c"
+        },
+        "result": "CONFIRMED_EXECUTED"
+      },
+      "signature": "2828dc363b2ce347852d76056a8b44df94b9520b7264b48bae04fe10a0b00228feb463614da39c4f7072269f93d03b24b8d8025a53a68bfcc90c7fba728a6a07"
+    }
+  },
+  "views": {
+    "original": [
+      [
+        "R",
+        "R",
+        "R"
+      ],
+      [
+        "S",
+        "S",
+        "S"
+      ]
+    ],
+    "reverse_intact": [
+      [
+        "S",
+        "S",
+        "S"
+      ],
+      [
+        "R",
+        "R",
+        "R"
+      ]
+    ],
+    "exchange": [
+      [
+        "R",
+        "R",
+        "S"
+      ],
+      [
+        "S",
+        "S",
+        "R"
+      ]
+    ],
+    "absent_packet": [
+      [
+        "R",
+        null,
+        "R"
+      ]
+    ],
+    "moved_packet": [
+      [
+        "R",
+        "S",
+        "S"
+      ]
+    ],
+    "absent_reference": [
+      [
+        "R",
+        "R",
+        "no_ref"
+      ]
+    ],
+    "bad_signature": [
+      [
+        "R",
+        "R",
+        "R!"
+      ]
+    ],
+    "restore": [
+      [
+        "R",
+        "R",
+        "S"
+      ],
+      [
+        "S",
+        "S",
+        "R"
+      ],
+      [
+        "R",
+        "R",
+        "R"
+      ],
+      [
+        "S",
+        "S",
+        "S"
+      ]
+    ],
+    "late_mismatch": [
+      [
+        "R",
+        "R",
+        "R"
+      ],
+      [
+        "S",
+        "S",
+        "R"
+      ]
+    ]
+  }
+}
