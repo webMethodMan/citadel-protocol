@@ -162,3 +162,4 @@ impl CitadelVerifier for TdxVerifier {
         })
     }
 }
+pub mod mcp_manifest;
