@@ -1,0 +1,84 @@
+{
+  "id": "POS-05",
+  "schema_version": "1.0",
+  "title": "Timestamp within tolerated clock skew window",
+  "section_ref": "Section 5.1",
+  "binding": "mcp-http",
+  "offline_mode": false,
+  "now_unix": 1765584000,
+  "trust_anchors": {
+    "target_audience": "https://mcp.example.org/tools/invoke",
+    "max_status_age_secs": 300,
+    "clock_skew_secs": 30,
+    "tda_jwks": {
+      "keys": [
+        {
+          "kty": "EC",
+          "crv": "P-256",
+          "x": "AhmfM_C2RDkoJ4-wmZ5pojpPLBUr321s32bIuAKC100",
+          "y": "GUp968uXcS0t2jyowqh2W1b0X8dYWZZS8o18ZTBuV5Q",
+          "kid": "tda-es256-test-01",
+          "alg": "ES256",
+          "iss": "https://tda.example.org",
+          "allowed_algs": [
+            "ES256"
+          ],
+          "max_depth_ceiling": 3
+        }
+      ]
+    }
+  },
+  "status_list": {
+    "resolved_at_unix": 1765583970,
+    "refresh_available": true,
+    "endpoint_reachable": true,
+    "revoked_jtis": []
+  },
+  "request": {
+    "method": "POST",
+    "uri": "https://mcp.example.org/tools/invoke",
+    "action_id": "act-pos-05",
+    "headers": {
+      "DPoP": "dpop-proof-placeholder",
+      "Authorization": "DPoP leaf-token-placeholder",
+      "Idempotency-Key": "req-pos-05",
+      "WIMSE-Delegation-Chain": "eyJ0ZXN0X2NoYWluXQ"
+    }
+  },
+  "grant_chain": [
+    {
+      "token": "eyJ0ZXN0.grant-leaf-01.sig",
+      "decoded_claims": {
+        "iss": "https://tda.example.org",
+        "sub": "did:example:agent-leaf-01",
+        "aud": "https://mcp.example.org/tools/invoke",
+        "jti": "grant-leaf-01",
+        "iat": 1765583940,
+        "exp": 1765584300,
+        "del_depth": 1,
+        "max_depth": 3,
+        "allow_redelegation": false,
+        "scope": "tools:invoke",
+        "cnf": {
+          "jkt": "jkt-es256-test-01"
+        },
+        "nbf": 1765583940,
+        "parent_hash": "sha256-parent-root-01"
+      }
+    }
+  ],
+  "expected": {
+    "decision": "ALLOW",
+    "http_status": 200,
+    "outcome_class": "allow",
+    "reason_code": null,
+    "downstream_invocations": 1,
+    "receiver_observation": {
+      "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+      "coverage_complete": true,
+      "expected_assertion_status": "supported",
+      "observation_deadline_unix": 1765584060,
+      "arrival_log_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  }
+}

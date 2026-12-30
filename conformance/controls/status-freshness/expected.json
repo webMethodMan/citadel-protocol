@@ -1,0 +1,306 @@
+{
+  "AGE299": {
+    "fixture_id": "POS-04",
+    "step7": "pass",
+    "diagnostic": "VALID",
+    "retrieval_attempts": 0,
+    "support": "§6.5(b), under the configured 300-second cap",
+    "prior": null,
+    "profile_expected": {
+      "decision": "ALLOW",
+      "http_status": 200,
+      "outcome_class": "allow",
+      "reason_code": null,
+      "downstream_invocations": 1,
+      "www_authenticate_contains": null,
+      "disclose_revoked_hop": false,
+      "receiver_observation": {
+        "observed_paths": [
+          "direct",
+          "retry"
+        ],
+        "required_paths": [
+          "direct",
+          "retry"
+        ],
+        "expected_assertion_status": "supported",
+        "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+        "coverage_complete": true,
+        "non_wimse_source": false,
+        "observation_deadline_unix": 1765584039,
+        "arrival_log_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  },
+  "AGE300": {
+    "fixture_id": "NEG-12a",
+    "step7": "status_unknown",
+    "diagnostic": "age",
+    "retrieval_attempts": 1,
+    "support": "§6.5(b), under the configured 300-second cap",
+    "prior": null,
+    "profile_expected": {
+      "decision": "FAIL_CLOSED",
+      "http_status": 503,
+      "outcome_class": "availability",
+      "reason_code": "revocation_stale",
+      "downstream_invocations": 0,
+      "www_authenticate_contains": null,
+      "disclose_revoked_hop": false,
+      "problem_type": "urn:ietf:params:wimse:error:revocation-stale",
+      "receiver_observation": {
+        "observed_paths": [
+          "direct",
+          "retry"
+        ],
+        "required_paths": [
+          "direct",
+          "retry"
+        ],
+        "expected_assertion_status": "supported",
+        "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+        "coverage_complete": true,
+        "non_wimse_source": false,
+        "observation_deadline_unix": 1765584040,
+        "arrival_log_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  },
+  "AGE301": {
+    "fixture_id": "NEG-12",
+    "step7": "status_unknown",
+    "diagnostic": "age",
+    "retrieval_attempts": 1,
+    "support": "§6.5(b), under the configured 300-second cap",
+    "prior": null,
+    "profile_expected": {
+      "decision": "FAIL_CLOSED",
+      "http_status": 503,
+      "outcome_class": "availability",
+      "reason_code": "revocation_stale",
+      "downstream_invocations": 0,
+      "www_authenticate_contains": null,
+      "disclose_revoked_hop": false,
+      "problem_type": "urn:ietf:params:wimse:error:revocation-stale",
+      "receiver_observation": {
+        "observed_paths": [
+          "direct",
+          "retry"
+        ],
+        "required_paths": [
+          "direct",
+          "retry"
+        ],
+        "expected_assertion_status": "supported",
+        "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+        "coverage_complete": true,
+        "non_wimse_source": false,
+        "observation_deadline_unix": 1765584041,
+        "arrival_log_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  },
+  "SAME299": {
+    "fixture_id": "POS-06",
+    "step7": "pass",
+    "diagnostic": "VALID",
+    "retrieval_attempts": 0,
+    "support": "§6.5(b), under the configured 300-second cap",
+    "prior": null,
+    "profile_expected": {
+      "decision": "ALLOW",
+      "http_status": 200,
+      "outcome_class": "allow",
+      "reason_code": null,
+      "downstream_invocations": 1,
+      "www_authenticate_contains": null,
+      "disclose_revoked_hop": false,
+      "receiver_observation": {
+        "observed_paths": [
+          "direct",
+          "retry"
+        ],
+        "required_paths": [
+          "direct",
+          "retry"
+        ],
+        "expected_assertion_status": "supported",
+        "protected_receiver_id": "https://mcp.example.org/tools/invoke",
+        "coverage_complete": true,
+        "non_wimse_source": false,
+        "observation_deadline_unix": 1765584039,
+        "arrival_log_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  },
+  "R01": {
+    "fixture_id": "NEG-12b",
+    "step7": "status_unknown",
+    "diagnostic": "superseded",
+    "retrieval_attempts": 1,
+    "support": "B.1 final row, first variant",
+    "prior": "R01",
+    "profile_expected": {
+      "decision": "FAIL_CLOSED",
+      "http_status": 503,
+      "outcome_class": "availability",
+      "reason_code": "status_unknown",
+      "downstream_invocations": 0,
+      "www_authenticate_contains": null,
+      "disclose_revoked_hop": false
+    }
+  },
+  "R02": {
+    "fixture_id": "NEG-12c",
+    "step7": "status_unknown",
+    "diagnostic": "superseded",
+    "retrieval_attempts": 1,
+    "support": "§6.5(c), derived",
+    "prior": "R02",
+    "profile_expected": {
+      "decision": "FAIL_CLOSED",
+      "http_status": 503,
+      "outcome_class": "availability",
+      "reason_code": "status_unknown",
+      "downstream_invocations": 0,
+      "www_authenticate_contains": null,
+      "disclose_revoked_hop": false
+    }
+  },
+  "R03": {
+    "fixture_id": "NEG-12d",
+    "step7": "status_unknown",
+    "diagnostic": "record_missing",
+    "retrieval_attempts": 1,
+    "support": "B.1 final row, second variant",
+    "prior": "R03",
+    "profile_expected": {
+      "decision": "FAIL_CLOSED",
+      "http_status": 503,
+      "outcome_class": "availability",
+      "reason_code": "status_unknown",
+      "downstream_invocations": 0,
+      "www_authenticate_contains": null,
+      "disclose_revoked_hop": false
+    }
+  },
+  "R04+": {
+    "fixture_id": "POS-04a",
+    "step7": "pass",
+    "diagnostic": "VALID",
+    "retrieval_attempts": 0,
+    "support": "§6.5(b,c) with explicit cache and bootstrap policy",
+    "prior": "R04 + complete empty record",
+    "profile_expected": {
+      "decision": "ALLOW",
+      "http_status": 200,
+      "outcome_class": "allow",
+      "reason_code": null,
+      "downstream_invocations": 1,
+      "www_authenticate_contains": null,
+      "disclose_revoked_hop": false
+    }
+  },
+  "R04-": {
+    "fixture_id": "NEG-12e",
+    "step7": "status_unknown",
+    "diagnostic": "record_missing",
+    "retrieval_attempts": 1,
+    "support": "§6.5(c), transfer",
+    "prior": "R04 + absent record",
+    "profile_expected": {
+      "decision": "FAIL_CLOSED",
+      "http_status": 503,
+      "outcome_class": "availability",
+      "reason_code": "status_unknown",
+      "downstream_invocations": 0,
+      "www_authenticate_contains": null,
+      "disclose_revoked_hop": false
+    }
+  },
+  "C02": {
+    "fixture_id": "NEG-12f",
+    "step7": "status_unknown",
+    "diagnostic": "superseded",
+    "retrieval_attempts": 1,
+    "support": "§6.5(c–e), derived",
+    "prior": "C02",
+    "profile_expected": {
+      "decision": "FAIL_CLOSED",
+      "http_status": 503,
+      "outcome_class": "availability",
+      "reason_code": "status_unknown",
+      "downstream_invocations": 0,
+      "www_authenticate_contains": null,
+      "disclose_revoked_hop": false
+    }
+  },
+  "S299": {
+    "fixture_id": "NEG-11s",
+    "step7": "revoked",
+    "diagnostic": "SUSPENDED",
+    "retrieval_attempts": 0,
+    "support": "§6.5(c–e), HTTP mapping proposed",
+    "prior": "C02 with ttl and held B",
+    "profile_expected": {
+      "decision": "DENY",
+      "http_status": 401,
+      "outcome_class": "policy",
+      "reason_code": "revoked",
+      "downstream_invocations": 0,
+      "www_authenticate_contains": "invalid_token",
+      "disclose_revoked_hop": false
+    }
+  },
+  "S300": {
+    "fixture_id": "NEG-12g",
+    "step7": "status_unknown",
+    "diagnostic": "expired_successor",
+    "retrieval_attempts": 1,
+    "support": "§6.5(c–e), derived",
+    "prior": "C02 with ttl and held B",
+    "profile_expected": {
+      "decision": "FAIL_CLOSED",
+      "http_status": 503,
+      "outcome_class": "availability",
+      "reason_code": "status_unknown",
+      "downstream_invocations": 0,
+      "www_authenticate_contains": null,
+      "disclose_revoked_hop": false
+    }
+  },
+  "R00": {
+    "fixture_id": "POS-04b",
+    "step7": "pass",
+    "diagnostic": "VALID",
+    "retrieval_attempts": 0,
+    "support": "§6.5(c), permitted under test policy",
+    "prior": "R02 without B",
+    "profile_expected": {
+      "decision": "ALLOW",
+      "http_status": 200,
+      "outcome_class": "allow",
+      "reason_code": null,
+      "downstream_invocations": 1,
+      "www_authenticate_contains": null,
+      "disclose_revoked_hop": false
+    }
+  },
+  "C03": {
+    "fixture_id": "POS-04c",
+    "step7": "pass",
+    "diagnostic": "VALID",
+    "retrieval_attempts": 0,
+    "support": "§6.5(c), restoration of SUSPENDED",
+    "prior": "C03",
+    "profile_expected": {
+      "decision": "ALLOW",
+      "http_status": 200,
+      "outcome_class": "allow",
+      "reason_code": null,
+      "downstream_invocations": 1,
+      "www_authenticate_contains": null,
+      "disclose_revoked_hop": false
+    }
+  }
+}

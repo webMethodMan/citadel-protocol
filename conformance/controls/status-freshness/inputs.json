@@ -1,0 +1,420 @@
+{
+  "policy": {
+    "epoch_unix": 1765583600,
+    "grant_issuer": "https://tda.example.org",
+    "status_issuer": "https://status.example.org",
+    "list_uri": "https://status.example.org/lists/01",
+    "index": 0,
+    "status_key": {
+      "kid": "list-01",
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "UKXf-qwFz8XpV6slfe4hBW5Css3JZkWQXL4p2yfsizg",
+      "y": "CYNQFicSZDIOpxH69BTZOWfWipdfSDm2Jeg58BIGfSw"
+    },
+    "bootstrap_from_trusted_cache": true,
+    "status_clock_tolerance_secs": 0,
+    "cache_reuse_without_ttl_secs": null,
+    "alternative_ordering": null
+  },
+  "lists": {
+    "X-80-VALID-300": "eyJhbGciOiJFUzI1NiIsImtpZCI6Imxpc3QtMDEiLCJ0eXAiOiJzdGF0dXNsaXN0K2p3dCJ9.eyJleHAiOjE3NjU1ODQ1MDAsImlhdCI6MTc2NTU4MzY4MCwiaXNzIjoiaHR0cHM6Ly9zdGF0dXMuZXhhbXBsZS5vcmciLCJzdGF0dXNfbGlzdCI6eyJiaXRzIjoyLCJsc3QiOiJlTnBqQUFBQUFRQUIifSwic3ViIjoiaHR0cHM6Ly9zdGF0dXMuZXhhbXBsZS5vcmcvbGlzdHMvMDEiLCJ0dGwiOjMwMH0.Hm7N-bGS7YbBB4N3Do4q6MWSRmOhaRAUzHr-FDiNaEPX8Ii1Xh7vjxkPrtNd5Asj-OoShL16Wv-b1TI273qkRw",
+    "A-100-VALID-600": "eyJhbGciOiJFUzI1NiIsImtpZCI6Imxpc3QtMDEiLCJ0eXAiOiJzdGF0dXNsaXN0K2p3dCJ9.eyJleHAiOjE3NjU1ODQ1MDAsImlhdCI6MTc2NTU4MzcwMCwiaXNzIjoiaHR0cHM6Ly9zdGF0dXMuZXhhbXBsZS5vcmciLCJzdGF0dXNfbGlzdCI6eyJiaXRzIjoyLCJsc3QiOiJlTnBqQUFBQUFRQUIifSwic3ViIjoiaHR0cHM6Ly9zdGF0dXMuZXhhbXBsZS5vcmcvbGlzdHMvMDEiLCJ0dGwiOjYwMH0.GGacwvIStt9H9hm6TQ5w8bK_xzjh8C12hv8EXFAVB6ioYvuVGgmp92VBSPbCnkDad9xMqtR0PRt3-P_sVTS1fw",
+    "B-200-VALID-none": "eyJhbGciOiJFUzI1NiIsImtpZCI6Imxpc3QtMDEiLCJ0eXAiOiJzdGF0dXNsaXN0K2p3dCJ9.eyJleHAiOjE3NjU1ODM5MDAsImlhdCI6MTc2NTU4MzgwMCwiaXNzIjoiaHR0cHM6Ly9zdGF0dXMuZXhhbXBsZS5vcmciLCJzdGF0dXNfbGlzdCI6eyJiaXRzIjoyLCJsc3QiOiJlTnBqQUFBQUFRQUIifSwic3ViIjoiaHR0cHM6Ly9zdGF0dXMuZXhhbXBsZS5vcmcvbGlzdHMvMDEifQ.D_HGOrwvO57hVrMYK0Ea8dmsjFXNj2pWVfX-ujh9nqhumlVJhPkq3L7PVgDUrUBqP8NoJM5v-3zn2jJq_G-4Zw",
+    "B-200-SUSPENDED-none": "eyJhbGciOiJFUzI1NiIsImtpZCI6Imxpc3QtMDEiLCJ0eXAiOiJzdGF0dXNsaXN0K2p3dCJ9.eyJleHAiOjE3NjU1ODM5MDAsImlhdCI6MTc2NTU4MzgwMCwiaXNzIjoiaHR0cHM6Ly9zdGF0dXMuZXhhbXBsZS5vcmciLCJzdGF0dXNfbGlzdCI6eyJiaXRzIjoyLCJsc3QiOiJlTnBqQWdBQUF3QUQifSwic3ViIjoiaHR0cHM6Ly9zdGF0dXMuZXhhbXBsZS5vcmcvbGlzdHMvMDEifQ.Jyl5G4g41ahlZiXu3W9ROcSM4DcraYNZeVhhZb2RdZ2ILOT_7KQj7MqJJwH7JiCKvROD-KKdNko2TVjRmELoMQ",
+    "B-200-SUSPENDED-600": "eyJhbGciOiJFUzI1NiIsImtpZCI6Imxpc3QtMDEiLCJ0eXAiOiJzdGF0dXNsaXN0K2p3dCJ9.eyJleHAiOjE3NjU1ODM5MDAsImlhdCI6MTc2NTU4MzgwMCwiaXNzIjoiaHR0cHM6Ly9zdGF0dXMuZXhhbXBsZS5vcmciLCJzdGF0dXNfbGlzdCI6eyJiaXRzIjoyLCJsc3QiOiJlTnBqQWdBQUF3QUQifSwic3ViIjoiaHR0cHM6Ly9zdGF0dXMuZXhhbXBsZS5vcmcvbGlzdHMvMDEiLCJ0dGwiOjYwMH0.IF09m5Na60hKHpIYQnmVPGL1LPxP0TJcRZLpes3JON5RGdBOSAgLBegT1FYrI0KFtXhZXQua_b5mNxBH9-Chdg",
+    "C-300-VALID-600": "eyJhbGciOiJFUzI1NiIsImtpZCI6Imxpc3QtMDEiLCJ0eXAiOiJzdGF0dXNsaXN0K2p3dCJ9.eyJleHAiOjE3NjU1ODQ1MDAsImlhdCI6MTc2NTU4MzkwMCwiaXNzIjoiaHR0cHM6Ly9zdGF0dXMuZXhhbXBsZS5vcmciLCJzdGF0dXNfbGlzdCI6eyJiaXRzIjoyLCJsc3QiOiJlTnBqQUFBQUFRQUIifSwic3ViIjoiaHR0cHM6Ly9zdGF0dXMuZXhhbXBsZS5vcmcvbGlzdHMvMDEiLCJ0dGwiOjYwMH0.nmSbPvCtqBiCHMPphTCxCVpMwqTQC12sbEIkvoy8N9Nxv8uar_tsvValuMoGInInZCnbAlG6BTQI1cuT1IPGrw"
+  },
+  "cases": [
+    {
+      "case": "AGE299",
+      "fixture": "fixtures/positive/POS-04-strict-list-age-299s.json",
+      "events": [
+        {
+          "at": 100,
+          "op": "observe",
+          "jws": "X-80-VALID-300",
+          "name": "X"
+        },
+        {
+          "at": 379,
+          "op": "check",
+          "if_needed": {
+            "response": "failed_no_replacement",
+            "by": 379,
+            "endpoint_reachable": true
+          }
+        }
+      ]
+    },
+    {
+      "case": "AGE300",
+      "fixture": "fixtures/negative/NEG-12a-exact-list-age-300s.json",
+      "events": [
+        {
+          "at": 100,
+          "op": "observe",
+          "jws": "X-80-VALID-300",
+          "name": "X"
+        },
+        {
+          "at": 380,
+          "op": "check",
+          "if_needed": {
+            "response": "failed_no_replacement",
+            "by": 380,
+            "endpoint_reachable": true
+          }
+        }
+      ]
+    },
+    {
+      "case": "AGE301",
+      "fixture": "fixtures/negative/NEG-12-stale-status-301s.json",
+      "events": [
+        {
+          "at": 100,
+          "op": "observe",
+          "jws": "X-80-VALID-300",
+          "name": "X"
+        },
+        {
+          "at": 381,
+          "op": "check",
+          "if_needed": {
+            "response": "failed_no_replacement",
+            "by": 381,
+            "endpoint_reachable": true
+          }
+        }
+      ]
+    },
+    {
+      "case": "SAME299",
+      "fixture": "fixtures/positive/POS-06-coincident-clocks-299s.json",
+      "events": [
+        {
+          "at": 80,
+          "op": "observe",
+          "jws": "X-80-VALID-300",
+          "name": "X"
+        },
+        {
+          "at": 379,
+          "op": "check",
+          "if_needed": {
+            "response": "failed_no_replacement",
+            "by": 379,
+            "endpoint_reachable": true
+          }
+        }
+      ]
+    },
+    {
+      "case": "R01",
+      "fixture": "controls/status-freshness/fixtures/negative/NEG-12b-discard-retained.json",
+      "events": [
+        {
+          "at": 110,
+          "op": "observe",
+          "jws": "A-100-VALID-600",
+          "name": "A"
+        },
+        {
+          "at": 210,
+          "op": "observe",
+          "jws": "B-200-VALID-none",
+          "name": "B"
+        },
+        {
+          "at": 300,
+          "op": "discard",
+          "name": "B"
+        },
+        {
+          "at": 320,
+          "op": "check",
+          "if_needed": {
+            "response": "failed_no_replacement",
+            "by": 320,
+            "endpoint_reachable": true
+          }
+        }
+      ]
+    },
+    {
+      "case": "R02",
+      "fixture": "controls/status-freshness/fixtures/negative/NEG-12c-restart-retained.json",
+      "events": [
+        {
+          "at": 110,
+          "op": "observe",
+          "jws": "A-100-VALID-600",
+          "name": "A"
+        },
+        {
+          "at": 210,
+          "op": "observe",
+          "jws": "B-200-VALID-none",
+          "name": "B"
+        },
+        {
+          "at": 300,
+          "op": "discard",
+          "name": "B"
+        },
+        {
+          "at": 310,
+          "op": "restart",
+          "checkpoint": "intact"
+        },
+        {
+          "at": 320,
+          "op": "check",
+          "if_needed": {
+            "response": "failed_no_replacement",
+            "by": 320,
+            "endpoint_reachable": true
+          }
+        }
+      ]
+    },
+    {
+      "case": "R03",
+      "fixture": "controls/status-freshness/fixtures/negative/NEG-12d-restart-missing.json",
+      "events": [
+        {
+          "at": 110,
+          "op": "observe",
+          "jws": "A-100-VALID-600",
+          "name": "A"
+        },
+        {
+          "at": 210,
+          "op": "observe",
+          "jws": "B-200-VALID-none",
+          "name": "B"
+        },
+        {
+          "at": 300,
+          "op": "discard",
+          "name": "B"
+        },
+        {
+          "at": 310,
+          "op": "restart",
+          "checkpoint": "missing"
+        },
+        {
+          "at": 320,
+          "op": "check",
+          "if_needed": {
+            "response": "failed_no_replacement",
+            "by": 320,
+            "endpoint_reachable": true
+          }
+        }
+      ]
+    },
+    {
+      "case": "R04+",
+      "fixture": "controls/status-freshness/fixtures/positive/POS-04a-trusted-transfer.json",
+      "events": [
+        {
+          "at": 310,
+          "op": "enroll",
+          "resolved_at": 110,
+          "trusted_first_use": true,
+          "source": "trusted-resolver",
+          "discard_record": [],
+          "jws": "A-100-VALID-600",
+          "name": "A"
+        },
+        {
+          "at": 320,
+          "op": "check",
+          "if_needed": {
+            "response": "failed_no_replacement",
+            "by": 320,
+            "endpoint_reachable": true
+          }
+        }
+      ]
+    },
+    {
+      "case": "R04-",
+      "fixture": "controls/status-freshness/fixtures/negative/NEG-12e-transfer-missing.json",
+      "events": [
+        {
+          "at": 310,
+          "op": "enroll",
+          "resolved_at": 110,
+          "trusted_first_use": true,
+          "source": "trusted-resolver",
+          "discard_record": null,
+          "jws": "A-100-VALID-600",
+          "name": "A"
+        },
+        {
+          "at": 320,
+          "op": "check",
+          "if_needed": {
+            "response": "failed_no_replacement",
+            "by": 320,
+            "endpoint_reachable": true
+          }
+        }
+      ]
+    },
+    {
+      "case": "C02",
+      "fixture": "controls/status-freshness/fixtures/negative/NEG-12f-suspended-discard.json",
+      "events": [
+        {
+          "at": 110,
+          "op": "observe",
+          "jws": "A-100-VALID-600",
+          "name": "A"
+        },
+        {
+          "at": 210,
+          "op": "observe",
+          "jws": "B-200-SUSPENDED-none",
+          "name": "B"
+        },
+        {
+          "at": 300,
+          "op": "discard",
+          "name": "B"
+        },
+        {
+          "at": 320,
+          "op": "check",
+          "if_needed": {
+            "response": "failed_no_replacement",
+            "by": 320,
+            "endpoint_reachable": true
+          }
+        }
+      ]
+    },
+    {
+      "case": "S299",
+      "fixture": "controls/status-freshness/fixtures/negative/NEG-11s-current-suspension.json",
+      "events": [
+        {
+          "at": 110,
+          "op": "observe",
+          "jws": "A-100-VALID-600",
+          "name": "A"
+        },
+        {
+          "at": 210,
+          "op": "observe",
+          "jws": "B-200-SUSPENDED-600",
+          "name": "B"
+        },
+        {
+          "op": "check",
+          "at": 299,
+          "if_needed": {
+            "response": "failed_no_replacement",
+            "by": 299,
+            "endpoint_reachable": true
+          }
+        }
+      ]
+    },
+    {
+      "case": "S300",
+      "fixture": "controls/status-freshness/fixtures/negative/NEG-12g-expired-suspension.json",
+      "events": [
+        {
+          "at": 110,
+          "op": "observe",
+          "jws": "A-100-VALID-600",
+          "name": "A"
+        },
+        {
+          "at": 210,
+          "op": "observe",
+          "jws": "B-200-SUSPENDED-600",
+          "name": "B"
+        },
+        {
+          "op": "check",
+          "at": 300,
+          "if_needed": {
+            "response": "failed_no_replacement",
+            "by": 300,
+            "endpoint_reachable": true
+          }
+        }
+      ]
+    },
+    {
+      "case": "R00",
+      "fixture": "controls/status-freshness/fixtures/positive/POS-04b-restart-empty-record.json",
+      "events": [
+        {
+          "at": 110,
+          "op": "observe",
+          "jws": "A-100-VALID-600",
+          "name": "A"
+        },
+        {
+          "at": 310,
+          "op": "restart",
+          "checkpoint": "intact"
+        },
+        {
+          "at": 320,
+          "op": "check",
+          "if_needed": {
+            "response": "failed_no_replacement",
+            "by": 320,
+            "endpoint_reachable": true
+          }
+        }
+      ]
+    },
+    {
+      "case": "C03",
+      "fixture": "controls/status-freshness/fixtures/positive/POS-04c-restored-by-c.json",
+      "events": [
+        {
+          "at": 110,
+          "op": "observe",
+          "jws": "A-100-VALID-600",
+          "name": "A"
+        },
+        {
+          "at": 210,
+          "op": "observe",
+          "jws": "B-200-SUSPENDED-none",
+          "name": "B"
+        },
+        {
+          "at": 300,
+          "op": "discard",
+          "name": "B"
+        },
+        {
+          "at": 310,
+          "op": "observe",
+          "jws": "C-300-VALID-600",
+          "name": "C"
+        },
+        {
+          "at": 320,
+          "op": "check",
+          "if_needed": {
+            "response": "failed_no_replacement",
+            "by": 320,
+            "endpoint_reachable": true
+          }
+        }
+      ]
+    }
+  ]
+}
