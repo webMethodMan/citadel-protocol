@@ -1,0 +1,32 @@
+{
+  "schema_version": "0.2",
+  "note": "Conformance vectors for Blockwave Labs W1 authorization-claim check and REHT effect-vs-artefact digest distinction.",
+  "blockwave_w1_cases": [
+    {
+      "test_id": "BW-W1-NEG-01",
+      "description": "Top-level PASS verdict with claims.authorized_execution = false MUST fail closed",
+      "verdict": "PASS",
+      "claims": {
+        "authorized_execution": false
+      },
+      "expected_outcome": "DENY",
+      "expected_reason": "unauthorized_execution_claim"
+    },
+    {
+      "test_id": "BW-W1-POS-01",
+      "description": "Top-level PASS verdict with claims.authorized_execution = true is allowed",
+      "verdict": "PASS",
+      "claims": {
+        "authorized_execution": true
+      },
+      "expected_outcome": "ALLOW",
+      "expected_reason": null
+    }
+  ],
+  "reht_digest_rules": {
+    "effect_digest_canonicalization": "SHA-256 hex over canonical JSON of effect (sorted keys, separators (',', ':'), UTF-8, ensure_ascii=false)",
+    "artefact_digest_canonicalization": "SHA-256 hex over exact issued bytes (single-line UTF-8 JSON, no trailing newline, no signature field)",
+    "interchangeable": false,
+    "example_effect_digest_sha256": "595fed117dd510e0bf2206473cef44c8db6d19919ebe9002a8de88967bf1b0f1"
+  }
+}
