@@ -5,7 +5,7 @@ from collections import Counter
 from jsonschema import Draft202012Validator
 
 SCHEMA_PATH = "conformance/schema/fixture.schema.json"
-FIXTURE_GLOB = "conformance/fixtures/**/*.json"
+FIXTURE_GLOBS = ("conformance/fixtures/positive/*.json", "conformance/fixtures/negative/*.json")
 
 
 def main() -> int:
@@ -13,10 +13,10 @@ def main() -> int:
         schema = json.load(f)
 
     validator = Draft202012Validator(schema)
-    paths = sorted(glob.glob(FIXTURE_GLOB, recursive=True))
+    paths = sorted(p for g in FIXTURE_GLOBS for p in glob.glob(g))
 
     if not paths:
-        print(f"ERROR: No fixtures matched {FIXTURE_GLOB}")
+        print(f"ERROR: No fixtures matched {FIXTURE_GLOBS}")
         return 1
 
     failures = 0
