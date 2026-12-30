@@ -1,0 +1,73 @@
+cff-version: 1.2.0
+type: software
+message: "If you use this software or architecture, please cite the reference architecture paper in preferred-citation alongside this repository."
+title: "The Citadel Protocol"
+version: "0.1.0"
+license: GPL-3.0
+repository-code: "https://github.com/webMethodMan/citadel-protocol"
+url: "https://www.webmethodman.com"
+abstract: "Reference implementation of a hardware-enforced agentic governance airlock binding AI agent intent, signed telemetry, and ledger-anchored provenance to Trusted Execution Environments (Intel TDX) and the Hedera Consensus Service."
+authors:
+  - family-names: "Ezell"
+    given-names: "Theo"
+    affiliation: "Ezell Applied Intelligence"
+    orcid: "https://orcid.org/0009-0006-4109-4033"
+keywords:
+  - "ai-governance"
+  - "agentic-ai"
+  - "hardware-root-of-trust"
+  - "intel-tdx"
+  - "trusted-execution-environment"
+  - "mcp"
+  - "a2a"
+  - "hedera"
+  - "rust"
+preferred-citation:
+  type: report
+  authors:
+    - family-names: "Ezell"
+      given-names: "Theo"
+      affiliation: "Ezell Applied Intelligence"
+      orcid: "https://orcid.org/0009-0006-4109-4033"
+  title: "The Citadel Protocol — A Reference Architecture for Hardware-Enforced Agentic Governance"
+  year: 2026
+  doi: "10.5281/zenodo.18472859"
+  url: "https://doi.org/10.5281/zenodo.18472859"
+  publisher:
+    name: "Zenodo"
+references:
+  - type: report
+    authors:
+      - family-names: "Ezell"
+        given-names: "Theo"
+        orcid: "https://orcid.org/0009-0006-4109-4033"
+    title: "Fusing Ledger-Based Proof of Reasoning with Hardware Roots of Trust"
+    year: 2026
+    month: 4
+    doi: "10.5281/zenodo.19431105"
+    url: "https://doi.org/10.5281/zenodo.19431105"
+    publisher:
+      name: "Zenodo"
+  - type: report
+    authors:
+      - family-names: "Ezell"
+        given-names: "Theo"
+        orcid: "https://orcid.org/0009-0006-4109-4033"
+    title: "A Forensic Lexicon for the Agentic Era — Architectural Primitives of the Sovereign Spine"
+    year: 2026
+    doi: "10.5281/zenodo.19775766"
+    url: "https://doi.org/10.5281/zenodo.19775766"
+    publisher:
+      name: "Zenodo"
+  - type: report
+    authors:
+      - family-names: "Ezell"
+        given-names: "Theo"
+        orcid: "https://orcid.org/0009-0006-4109-4033"
+    title: "The Hardware Truth Landscape — Pirates, Traders, and Anchors"
+    year: 2026
+    month: 2
+    doi: "10.5281/zenodo.18489581"
+    url: "https://doi.org/10.5281/zenodo.18489581"
+    publisher:
+      name: "Zenodo"
